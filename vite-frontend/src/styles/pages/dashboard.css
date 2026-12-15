@@ -1,0 +1,350 @@
+@layer components {
+  .dashboard-page,
+  .dashboard-overview {
+    display: grid;
+    align-items: start;
+    min-width: 0;
+    gap: var(--native-panel-gap);
+  }
+  .dash-hero {
+    padding-block: 20px 22px;
+  }
+  .dash-hero-label,
+  .dash-hero-note {
+    margin: 0;
+    color: var(--native-ink-2);
+    font-size: var(--native-label);
+  }
+  .dash-hero-label {
+    font-size: var(--native-body);
+    font-weight: 600;
+  }
+  .dash-hero-figure {
+    --figure-size: var(--native-hero-figure);
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    margin: 2px 0 6px;
+    line-height: 1.05;
+    font-size: var(--figure-size);
+    font-weight: var(--native-figure-weight);
+    font-variant-numeric: proportional-nums;
+    letter-spacing: -0.025em;
+    color: var(--native-ink);
+  }
+  .dash-hero-figure[data-long] {
+    --figure-size: min(var(--native-hero-figure), 72px);
+  }
+  .dash-hero-unit {
+    color: var(--native-ink-2);
+    font-size: 0.4em;
+    letter-spacing: 0;
+  }
+  .dash-hero-statement {
+    margin: 0 0 3px;
+    color: var(--native-ink);
+    font-size: var(--native-statement);
+    font-weight: 600;
+  }
+  .dash-hero-meter {
+    max-width: 220px;
+    margin-top: 14px;
+  }
+  .dash-hero-meter .mantine-Progress-section {
+    background: var(--native-tint);
+  }
+  .dash-panel.dash-flow-card {
+    border-radius: var(--native-radius-hero);
+    background-color: var(--native-clear-fill);
+  }
+  .dash-flow-card .chart-empty {
+    min-height: 136px;
+  }
+  .flow-chart {
+    min-width: 0;
+    height: clamp(164px, 24vw, 232px);
+    padding-inline: 8px;
+  }
+  .dash-expiry-tile {
+    --kpi-figure-size: clamp(18px, 21cqi, 28px);
+  }
+  @media (min-width: 72em) {
+    .app-shell:not([data-mobile]) .dashboard-overview {
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 28%);
+      align-items: stretch;
+    }
+    .app-shell:not([data-mobile]) .dashboard-quotas .kpi-strip {
+      height: 100%;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(min-content, 1fr));
+    }
+  }
+
+  .dash-panel {
+    container-type: inline-size;
+    overflow: hidden;
+  }
+  .dash-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--native-row);
+    padding: 12px var(--native-panel-pad);
+  }
+  .dash-panel-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    font-size: var(--native-body);
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .dash-panel-title small {
+    font-size: var(--native-label);
+    font-weight: 400;
+    color: var(--default-500);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .dash-panel-desc {
+    overflow: hidden;
+    font-size: var(--native-label);
+    font-weight: 400;
+    color: var(--default-500);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dash-panel-link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--native-label);
+    font-weight: 500;
+    color: var(--native-ink);
+    text-decoration: none;
+    border-radius: var(--native-radius-full);
+    transition: opacity var(--duration-fast) ease;
+  }
+  .dash-panel-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dash-panel-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    border-top: 0.5px solid var(--native-hairline);
+    font-size: var(--native-label);
+    color: var(--default-500);
+  }
+  .dash-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dash-list-head {
+    display: none;
+    gap: 4px 16px;
+    padding: 7px 16px;
+
+    font-size: var(--native-label);
+    color: var(--default-500);
+  }
+  .dash-row {
+    display: grid;
+    gap: 4px 16px;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--native-row-two-line);
+    padding: 10px var(--native-panel-pad);
+    font-size: var(--native-body);
+    transition: background-color var(--duration-fast) ease;
+  }
+  .dash-row:not(:last-child) {
+    background: linear-gradient(var(--native-hairline), var(--native-hairline))
+      right bottom / calc(100% - var(--native-list-inset)) 0.5px no-repeat;
+  }
+  .dash-row-name {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 400;
+    color: var(--foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dash-row-name > svg {
+    display: inline-block;
+    vertical-align: -3px;
+    margin-inline-end: 8px;
+    color: var(--native-ink-2);
+  }
+  .dash-row-meta {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--native-label);
+    color: var(--default-500);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dash-route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    min-width: 0;
+  }
+  .dash-route-arrow {
+    flex: none;
+    color: var(--native-ink-3);
+  }
+  .dash-addr {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 1px 2px;
+    margin: 0 -2px;
+    border-radius: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .dash-addr:hover .mono-value {
+    color: var(--foreground);
+  }
+  .dash-addr:focus-visible {
+    outline: 2px solid var(--native-tint);
+    outline-offset: 1px;
+  }
+  .dash-addr .mono-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color var(--duration-fast) ease;
+  }
+  .dash-addr-more {
+    flex: none;
+    font-size: var(--native-caption);
+    color: var(--default-500);
+    font-variant-numeric: tabular-nums;
+  }
+  .dash-addr-copy {
+    flex: none;
+    color: var(--default-400);
+    opacity: 0;
+    transition: opacity var(--duration-fast) ease;
+  }
+  .dash-addr:hover .dash-addr-copy,
+  .dash-addr:focus-visible .dash-addr-copy {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .dash-addr-copy {
+      opacity: 0.6;
+    }
+  }
+  .dash-traffic {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--native-label);
+    color: var(--default-500);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .dash-traffic-total {
+    min-width: 62px;
+    font-size: var(--native-label);
+    font-weight: 500;
+    color: var(--foreground);
+    text-align: right;
+  }
+  .dash-meter-text {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: var(--native-label);
+    color: var(--default-500);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .dash-meter-text b {
+    font-weight: 500;
+    color: var(--foreground);
+  }
+  .dash-meter .mantine-Progress-root {
+    --progress-size: 8px !important;
+  }
+
+  /* Forward rules: name | tunnel | entry → target | traffic */
+  .dash-forward-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name traffic"
+      "route route"
+      "tunnel tunnel";
+  }
+  .dash-forward-row > :nth-child(1) {
+    grid-area: name;
+  }
+  .dash-forward-row > :nth-child(2) {
+    grid-area: tunnel;
+  }
+  .dash-forward-row > :nth-child(3) {
+    grid-area: route;
+  }
+  .dash-forward-row > :nth-child(4) {
+    grid-area: traffic;
+    justify-self: end;
+  }
+  @container (min-width: 50rem) {
+    .dash-forward-row {
+      grid-template-columns:
+        minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 2.6fr)
+        minmax(190px, auto);
+      grid-template-areas: "name tunnel route traffic";
+    }
+    .dash-list-head.dash-forward-row {
+      display: grid;
+    }
+    .dash-forward-row .dash-route {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+  }
+
+  /* Tunnel access: name | billing | expiry | flow | rules */
+  .dash-tunnel-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+  }
+  .dash-tunnel-row > .dash-tunnel-meters {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @container (min-width: 50rem) {
+    .dash-tunnel-row {
+      grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.8fr);
+    }
+    .dash-tunnel-row > .dash-tunnel-meters {
+      grid-column: auto;
+    }
+  }
+
+  /* Node expiry: name + details | status */
+  .dash-expiry-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+}

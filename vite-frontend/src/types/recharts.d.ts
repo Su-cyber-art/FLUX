@@ -7,7 +7,7 @@ declare module "recharts" {
   export const Area: React.ComponentType<Record<string, unknown>>;
   export const XAxis: React.ComponentType<Record<string, unknown>>;
   export const YAxis: React.ComponentType<Record<string, unknown>>;
-  export const CartesianGrid: React.ComponentType<Record<string, unknown>>;
+  export const ReferenceDot: React.ComponentType<Record<string, unknown>>;
   export const Tooltip: React.ComponentType<Record<string, unknown>>;
   export const ResponsiveContainer: React.ComponentType<
     Record<string, unknown>

@@ -18,7 +18,7 @@ export function SearchBar({
   return (
     <TextInput
       aria-label={placeholder}
-      className="w-full min-w-40"
+      className="native-search w-full min-w-0"
       leftSection={<Search size={15} />}
       placeholder={placeholder}
       rightSection={

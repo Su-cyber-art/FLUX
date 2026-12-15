@@ -8,7 +8,6 @@ import {
 import { ChartLine, CircleAlert, RefreshCw } from "lucide-react";
 import React from "react";
 import {
-  CartesianGrid,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -19,10 +18,12 @@ import {
 
 import {
   chartAxisProps,
-  chartGridProps,
+  chartTimeAxisProps,
+  chartStrokes,
+  ChartNowMarker,
+  ChartStamps,
   chartLineProps,
   chartTooltipProps,
-  useChartPalette,
 } from "@/components/chart-theme";
 import { Card } from "@/components/ui/card";
 import { formatBytesPerSecond } from "@/pages/node/monitor-format";
@@ -75,46 +76,67 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
   nodeId,
   onRefresh,
 }: NodeMetricsChartCardProps) {
-  const palette = useChartPalette();
   const chartConfig = (() => {
     switch (activeMetricType) {
       case "cpu":
         return {
-          lines: [{ dataKey: "cpu", color: palette.blue, name: "CPU %" }],
+          lines: [
+            { dataKey: "cpu", color: chartStrokes.primary, name: "CPU %" },
+          ],
           yAxisLabel: "使用率 (%)",
         };
       case "memory":
         return {
-          lines: [{ dataKey: "memory", color: palette.violet, name: "内存 %" }],
+          lines: [
+            { dataKey: "memory", color: chartStrokes.primary, name: "内存 %" },
+          ],
           yAxisLabel: "使用率 (%)",
         };
       case "disk":
         return {
-          lines: [{ dataKey: "disk", color: palette.orange, name: "磁盘 %" }],
+          lines: [
+            { dataKey: "disk", color: chartStrokes.primary, name: "磁盘 %" },
+          ],
           yAxisLabel: "使用率 (%)",
         };
       case "network":
         return {
           lines: [
-            { dataKey: "netIn", color: palette.teal, name: "入站速度" },
-            { dataKey: "netOut", color: palette.red, name: "出站速度" },
+            { dataKey: "netIn", color: chartStrokes.primary, name: "入站速度" },
+            {
+              dataKey: "netOut",
+              color: chartStrokes.comparison,
+              name: "出站速度",
+            },
           ],
           yAxisLabel: "速度 (bytes/s)",
         };
       case "load":
         return {
           lines: [
-            { dataKey: "load1", color: palette.blue, name: "负载 1m" },
-            { dataKey: "load5", color: palette.violet, name: "负载 5m" },
-            { dataKey: "load15", color: palette.orange, name: "负载 15m" },
+            { dataKey: "load1", color: chartStrokes.primary, name: "负载 1m" },
+            {
+              dataKey: "load5",
+              color: chartStrokes.comparison,
+              name: "负载 5m",
+            },
+            {
+              dataKey: "load15",
+              color: chartStrokes.context,
+              name: "负载 15m",
+            },
           ],
           yAxisLabel: "负载值",
         };
       case "connections":
         return {
           lines: [
-            { dataKey: "tcp", color: palette.blue, name: "TCP 连接" },
-            { dataKey: "udp", color: palette.teal, name: "UDP 连接" },
+            { dataKey: "tcp", color: chartStrokes.primary, name: "TCP 连接" },
+            {
+              dataKey: "udp",
+              color: chartStrokes.comparison,
+              name: "UDP 连接",
+            },
           ],
           yAxisLabel: "连接数",
         };
@@ -156,6 +178,9 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
         return String(Math.round(n));
     }
   };
+
+  const latest = data[data.length - 1];
+  const latestValue = latest?.[chartConfig.lines[0].dataKey];
 
   return (
     <Card className="dash-panel">
@@ -212,19 +237,6 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
             onChange={(value) => onMetricTypeChange(value as MetricType)}
           />
         </div>
-        {data.length > 0 && !loading && !error && (
-          <div className="chart-legend">
-            {chartConfig.lines.map((line) => (
-              <span
-                key={line.dataKey}
-                className="chart-legend-item"
-                style={{ "--legend-color": line.color } as React.CSSProperties}
-              >
-                {line.name}
-              </span>
-            ))}
-          </div>
-        )}
       </div>
 
       {loading ? (
@@ -243,15 +255,9 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
             <ResponsiveContainer height="100%" width="100%">
               <LineChart
                 data={data}
-                margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
+                margin={{ top: 16, right: 26, left: 0, bottom: 0 }}
               >
-                <CartesianGrid {...chartGridProps} />
-                <XAxis
-                  {...chartAxisProps}
-                  dataKey="time"
-                  interval="preserveStartEnd"
-                  minTickGap={32}
-                />
+                <XAxis {...chartTimeAxisProps} />
                 <YAxis
                   {...chartAxisProps}
                   tickFormatter={yAxisTickFormatter}
@@ -267,9 +273,29 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
                     stroke={line.color}
                   />
                 ))}
+                <ChartNowMarker
+                  time={
+                    typeof latest?.time === "string" ? latest.time : undefined
+                  }
+                  value={
+                    typeof latestValue === "number" ? latestValue : undefined
+                  }
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
+          {chartConfig.lines.length > 1 && (
+            <ChartStamps
+              values={chartConfig.lines.map((line) => ({
+                label: line.name,
+                value:
+                  latest?.[line.dataKey] == null
+                    ? "—"
+                    : tooltipFormatter(latest[line.dataKey]),
+                stroke: line.color,
+              }))}
+            />
+          )}
           {truncated && (
             <div className="dash-panel-foot">
               数据点过多，已截断为最近 {maxRows} 条，建议缩小时间范围。

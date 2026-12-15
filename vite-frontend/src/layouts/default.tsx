@@ -23,9 +23,9 @@ export default function DefaultLayout({ children }: { children: ReactNode }) {
         <Tooltip label={`切换到${nextMode}模式`} position="left">
           <ActionIcon
             aria-label="切换深浅色"
-            color="gray"
+            className="app-toolbar-circle"
             size="lg"
-            variant="subtle"
+            variant="default"
             onClick={(event) =>
               setMode(effectiveMode === "dark" ? "light" : "dark", {
                 x: event.clientX,
@@ -38,7 +38,7 @@ export default function DefaultLayout({ children }: { children: ReactNode }) {
         </Tooltip>
       </div>
       <main className="auth-main">
-        <Link className="auth-brand" to="/">
+        <Link className="auth-brand native-glass" to="/">
           <span className="app-brand-mark auth-brand-mark">
             <BrandLogo size={22} />
           </span>

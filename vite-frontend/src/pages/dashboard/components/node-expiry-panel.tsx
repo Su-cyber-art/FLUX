@@ -1,4 +1,4 @@
-import { TriangleAlert } from "lucide-react";
+import { CalendarClock, TriangleAlert } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { type SemanticColor } from "@/components/ui/shared";
@@ -67,6 +67,7 @@ export function NodeExpiryPanel({
           return (
             <li key={node.id} className="dash-row dash-expiry-row">
               <p className="dash-row-name" title={node.name}>
+                <CalendarClock aria-hidden size={18} />
                 {node.name}
               </p>
               <span className="status-dot" data-tone={status.tone}>

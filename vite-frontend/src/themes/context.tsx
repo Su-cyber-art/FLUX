@@ -9,6 +9,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import {
+  Button,
   createTheme,
   MantineProvider,
   type CSSVariablesResolver,
@@ -17,6 +18,7 @@ import { Info } from "lucide-react";
 
 export type ThemeMode = "light" | "dark" | "system";
 export const ACCENTS = [
+  { value: "native", label: "琥珀" },
   { value: "blue", label: "海蓝" },
   { value: "indigo", label: "靛青" },
   { value: "teal", label: "青绿" },
@@ -33,35 +35,38 @@ interface ThemeState {
   setAccent: (accent: Accent) => void;
 }
 const ThemeContext = createContext<ThemeState | null>(null);
-// Light-variant text (Badge, ThemeIcon, light Button) uses the same shades as
-// the --*-ink tone tokens in styles/globals.css, so tinted UI stays readable.
 const cssVariablesResolver: CSSVariablesResolver = (theme) => {
-  const light: Record<string, string> = {};
-  const dark: Record<string, string> = {};
+  const colors: Record<string, string> = {
+    "--mantine-color-body": "var(--native-canvas)",
+    "--mantine-color-text": "var(--native-ink)",
+    "--mantine-color-dimmed": "var(--native-ink-2)",
+    "--mantine-color-placeholder": "var(--native-ink-2)",
+    "--mantine-color-error": "var(--native-error)",
+    "--mantine-color-default": "var(--native-glass)",
+    "--mantine-color-default-hover": "var(--native-well)",
+    "--mantine-color-default-color": "var(--native-ink)",
+    "--mantine-color-default-border": "var(--native-rim)",
+    "--mantine-color-anchor": "var(--native-ink)",
+  };
 
-  Object.keys(theme.colors).forEach((color) => {
-    if (color === "dark") return;
-    const lightShade = color === "yellow" ? 9 : 7;
+  for (const color of Object.keys(theme.colors)) {
+    if (color === "dark") continue;
+    const ink =
+      color === "red"
+        ? "var(--native-error)"
+        : color === "teal"
+          ? "var(--native-success)"
+          : "var(--native-ink-2)";
 
-    light[`--mantine-color-${color}-light-color`] =
-      `var(--mantine-color-${color}-${lightShade})`;
-    dark[`--mantine-color-${color}-light-color`] =
-      `var(--mantine-color-${color}-3)`;
-  });
+    colors[`--mantine-color-${color}-light`] = "var(--native-well)";
+    colors[`--mantine-color-${color}-light-hover`] =
+      "var(--default-soft-hover)";
+    colors[`--mantine-color-${color}-light-color`] = ink;
+  }
+  colors["--mantine-color-red-filled"] = "var(--native-error)";
+  colors["--mantine-color-teal-filled"] = "var(--native-success)";
 
-  // Mantine surfaces (Paper, inputs, dropdowns) follow the console tokens.
-  light["--mantine-color-body"] = "#ffffff";
-  light["--mantine-color-default"] = "#ffffff";
-  light["--mantine-color-default-hover"] = "#f6f7f8";
-  light["--mantine-color-default-border"] = "rgb(15 17 21 / 0.13)";
-  light["--mantine-color-dimmed"] = "#6b6b74";
-  dark["--mantine-color-body"] = "#111114";
-  dark["--mantine-color-default"] = "#141417";
-  dark["--mantine-color-default-hover"] = "#1b1b1f";
-  dark["--mantine-color-default-border"] = "rgb(255 255 255 / 0.11)";
-  dark["--mantine-color-dimmed"] = "#8f8f98";
-
-  return { variables: {}, light, dark };
+  return { variables: {}, light: colors, dark: colors };
 };
 const readMode = (): ThemeMode => {
   const value = localStorage.getItem("flvx:theme");
@@ -73,7 +78,7 @@ const readAccent = (): Accent => {
 
   return ACCENTS.some((item) => item.value === value)
     ? (value as Accent)
-    : "blue";
+    : "native";
 };
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -153,7 +158,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", effectiveMode === "dark");
     document.documentElement.style.colorScheme = effectiveMode;
+    const canvas = getComputedStyle(document.documentElement)
+      .getPropertyValue(`--native-canvas-${effectiveMode}`)
+      .trim();
+
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", canvas);
   }, [effectiveMode]);
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute(
+      "data-custom-accent",
+      accent !== "native",
+    );
+  }, [accent]);
+
   const theme = useMemo(
     () =>
       createTheme({
@@ -161,34 +180,35 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         primaryShade: { light: 6, dark: 5 },
         defaultRadius: "md",
         cursorType: "pointer",
-        fontFamily:
-          '"Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
-        fontFamilyMonospace:
-          '"Geist Mono Variable", "SFMono-Regular", "Cascadia Code", Consolas, monospace',
-        // Console scale: 14px body, 13px controls, 12px meta.
+        fontFamily: "var(--native-font)",
+        fontFamilyMonospace: "var(--native-font)",
         fontSizes: {
-          xs: "12px",
-          sm: "13px",
-          md: "14px",
-          lg: "16px",
-          xl: "18px",
+          xs: "var(--native-caption)",
+          sm: "var(--native-label)",
+          md: "var(--native-body)",
+          lg: "var(--native-statement)",
+          xl: "1.5rem",
         },
         headings: {
-          fontFamily: "inherit",
+          fontFamily: "var(--native-font)",
           fontWeight: "600",
           sizes: {
-            h1: { fontSize: "22px", lineHeight: "1.3" },
-            h2: { fontSize: "18px", lineHeight: "1.35" },
-            h3: { fontSize: "15px", lineHeight: "1.4" },
-            h4: { fontSize: "14px", lineHeight: "1.45" },
+            h1: {
+              fontSize: "var(--native-title)",
+              lineHeight: "1.16",
+              fontWeight: "700",
+            },
+            h2: { fontSize: "var(--native-statement)", lineHeight: "1.3" },
+            h3: { fontSize: "var(--native-body)", lineHeight: "1.4" },
+            h4: { fontSize: "var(--native-label)", lineHeight: "1.45" },
           },
         },
         radius: {
           xs: "4px",
-          sm: "6px",
-          md: "7px",
-          lg: "10px",
-          xl: "14px",
+          sm: "var(--native-radius-ribbon)",
+          md: "var(--native-radius-tile)",
+          lg: "var(--native-radius-panel)",
+          xl: "var(--native-radius-hero)",
         },
         spacing: {
           xs: "8px",
@@ -197,41 +217,27 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           lg: "20px",
           xl: "28px",
         },
-        // Surfaces are separated by hairlines; shadows only lift floating layers.
         shadows: {
-          xs: "0 1px 2px rgb(15 17 21 / 0.04)",
-          sm: "0 1px 2px rgb(15 17 21 / 0.06)",
-          md: "0 1px 2px rgb(15 17 21 / 0.05), 0 6px 16px -6px rgb(15 17 21 / 0.12)",
-          lg: "0 1px 3px rgb(15 17 21 / 0.06), 0 12px 32px -8px rgb(15 17 21 / 0.18)",
-          xl: "0 2px 6px rgb(15 17 21 / 0.08), 0 24px 56px -12px rgb(15 17 21 / 0.24)",
+          xs: "var(--native-shadow)",
+          sm: "var(--native-shadow)",
+          md: "var(--native-shadow)",
+          lg: "var(--native-shadow)",
+          xl: "var(--native-shadow)",
         },
-        // Neutral ramps shared with the --default-* tokens in styles/globals.css.
         colors: {
-          gray: [
-            "#fafafa",
-            "#f4f4f5",
-            "#ededef",
-            "#e4e4e7",
-            "#d4d4d8",
-            "#a1a1aa",
-            "#71717a",
-            "#52525b",
-            "#3f3f46",
-            "#18181b",
+          native: [
+            "var(--native-canvas)",
+            "var(--native-well)",
+            "var(--native-hairline)",
+            "var(--native-glow)",
+            "var(--native-glow)",
+            "var(--native-tint)",
+            "var(--native-tint)",
+            "var(--native-tint)",
+            "var(--native-ink-2)",
+            "var(--native-ink)",
           ],
-          dark: [
-            "#ededef",
-            "#b4b4bb",
-            "#8f8f98",
-            "#5d5d66",
-            "#34343a",
-            "#26262b",
-            "#1d1d21",
-            "#151518",
-            "#0f0f12",
-            "#0a0a0c",
-          ],
-          // Accent and status ramps tuned to the tray-and-card palette.
+          // Keep the user-selectable colors for existing appearance preferences.
           blue: [
             "#eff6ff",
             "#dbeafe",
@@ -268,51 +274,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             "#065f46",
             "#064e3b",
           ],
-          orange: [
-            "#fff7ed",
-            "#ffedd5",
-            "#fed7aa",
-            "#fdba74",
-            "#fb923c",
-            "#f97316",
-            "#ea580c",
-            "#c2410c",
-            "#9a3412",
-            "#7c2d12",
-          ],
-          red: [
-            "#fef2f2",
-            "#fee2e2",
-            "#fecaca",
-            "#fca5a5",
-            "#f87171",
-            "#ef4444",
-            "#dc2626",
-            "#b91c1c",
-            "#991b1b",
-            "#7f1d1d",
-          ],
-          cyan: [
-            "#ecfeff",
-            "#cffafe",
-            "#a5f3fc",
-            "#67e8f9",
-            "#22d3ee",
-            "#06b6d4",
-            "#0891b2",
-            "#0e7490",
-            "#155e75",
-            "#164e63",
-          ],
         },
         components: {
-          // Explicit variant so `[data-variant="filled"]` styles apply to default buttons.
-          Button: {
-            defaultProps: { radius: "md", size: "sm", variant: "filled" },
-            styles: { label: { fontWeight: 550 } },
-          },
-          ActionIcon: { defaultProps: { radius: "md" } },
-          Input: { defaultProps: { radius: "md" } },
+          Button: Button.extend({
+            defaultProps: { size: "sm", variant: "filled" },
+            classNames: (_theme, props) => ({
+              root: props.color === "red" ? "app-button-danger" : undefined,
+            }),
+          }),
           TextInput: { defaultProps: { size: "sm" } },
           PasswordInput: { defaultProps: { size: "sm" } },
           NumberInput: { defaultProps: { size: "sm" } },
@@ -364,15 +333,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             },
           },
           SegmentedControl: {
-            defaultProps: { transitionDuration: 200, size: "sm" },
+            defaultProps: { transitionDuration: 250, size: "sm" },
           },
           Progress: {
-            defaultProps: { radius: "xl", size: 6, transitionDuration: 600 },
+            defaultProps: { radius: "xl", size: 8, transitionDuration: 400 },
           },
           Notification: { defaultProps: { radius: "lg" } },
           Alert: { defaultProps: { icon: <Info size={18} /> } },
           Badge: {
-            defaultProps: { radius: "sm", fw: 550, tt: "none" },
+            defaultProps: { radius: "xl", fw: 500, tt: "none" },
           },
           Select: {
             defaultProps: {

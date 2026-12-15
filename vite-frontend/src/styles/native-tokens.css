@@ -1,0 +1,230 @@
+:root {
+  --native-canvas-light: #f6f6f4;
+  --native-canvas-dark: #0b0b0d;
+  --native-canvas: var(--native-canvas-light);
+  --native-well: #ecece9;
+  --native-hairline: #dcdcd8;
+  --native-ink: #111113;
+  --native-ink-2: #6e6e73;
+  --native-ink-3: #b4b4b9;
+  --native-amber: #b4791f;
+  --native-tint: var(--native-amber);
+  --native-glow: #f2c97a;
+  --native-sky: #dce5eb;
+  --native-horizon: #f3efe8;
+  --native-disc: #fffbf0;
+  --native-mist-opacity: 90%;
+  --native-glow-opacity: 34%;
+  --native-scenic-glow-opacity: 55%;
+  --native-glass: rgb(255 255 255 / 72%);
+  --native-glass-clear: rgb(255 255 255 / 50%);
+  --native-glass-fallback: rgb(255 255 255 / 78%);
+  --native-glass-fill: var(--native-glass);
+  --native-clear-fill: var(--native-glass-clear);
+  --native-rim: rgb(255 255 255 / 80%);
+  --native-rim-top: rgb(255 255 255 / 95%);
+  --native-rim-bottom: rgb(255 255 255 / 25%);
+  --native-shadow: 0 10px 30px rgb(17 17 19 / 7%);
+  --native-segment: #fff;
+  --native-segment-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+  --native-backdrop: blur(24px);
+  --native-action-ink: #111113;
+  --native-marker-rim: #fff;
+  --native-error: #c2452d;
+  --native-success: #3f7d58;
+  --native-scrim: rgb(17 17 19 / 26%);
+
+  --native-font:
+    -apple-system, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  --native-caption: 0.8125rem;
+  --native-label: 0.9375rem;
+  --native-body: 1.0625rem;
+  --native-statement: 1.25rem;
+  --native-title: 2.125rem;
+  --native-tile-figure: 36px;
+  --native-panel-figure: 64px;
+  --native-hero-figure: 96px;
+  --native-figure-weight: 500;
+
+  --native-radius-ribbon: 8px;
+  --native-radius-tile: 24px;
+  --native-radius-panel: 26px;
+  --native-radius-hero: 28px;
+  --native-radius-full: 9999px;
+  --native-page-gutter: 16px;
+  --native-hero-gutter: 20px;
+  --native-desktop-gutter: clamp(20px, 3vw, 42px);
+  --native-content-max: 1280px;
+  --native-text-max: 560px;
+  --native-panel-gap: 14px;
+  --native-panel-pad: 18px;
+  --native-row: 54px;
+  --native-row-two-line: 66px;
+  --native-list-inset: 60px;
+  --native-control: 44px;
+  --native-primary-control: 50px;
+  --native-tab-bar: 62px;
+  --native-tab-offset: 20px;
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --duration-fast: 140ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+
+  --native-quiet-atmosphere:
+    radial-gradient(
+      ellipse 250px 245px at 92% 85px,
+      color-mix(
+        in srgb,
+        var(--native-glow) var(--native-glow-opacity),
+        transparent
+      ),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(
+        in srgb,
+        var(--native-sky) var(--native-mist-opacity),
+        transparent
+      ),
+      transparent 330px
+    );
+  --native-scenic-atmosphere:
+    radial-gradient(
+      circle 18px at 82% 175px,
+      var(--native-disc) 50%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse clamp(180px, 36vw, 480px) 300px at 82% 175px,
+      color-mix(
+        in srgb,
+        var(--native-glow) var(--native-scenic-glow-opacity),
+        transparent
+      ),
+      color-mix(in srgb, var(--native-glow) 16%, transparent) 34%,
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      var(--native-sky),
+      var(--native-horizon) 325px,
+      var(--native-canvas) 476px
+    );
+
+  /* Shared semantic roles used by Tailwind utilities and feature views. */
+  --background: var(--native-canvas);
+  --foreground: var(--native-ink);
+  --sidebar: var(--native-glass);
+  --content1: var(--native-glass);
+  --content2: color-mix(in srgb, var(--native-well) 54%, transparent);
+  --content3: var(--native-well);
+  --border: var(--native-hairline);
+  --border-strong: color-mix(
+    in srgb,
+    var(--native-ink-2) 35%,
+    var(--native-hairline)
+  );
+  --divider: var(--native-hairline);
+  --input: var(--native-hairline);
+  --ring: var(--native-tint);
+  --default: var(--native-ink-2);
+  --default-100: var(--native-well);
+  --default-300: var(--native-hairline);
+  --default-400: var(--native-ink-2);
+  --default-500: var(--native-ink-2);
+  --default-600: var(--native-ink-2);
+  --default-700: var(--native-ink);
+  --default-800: var(--native-ink);
+  --primary: var(--native-tint);
+  --primary-foreground: var(--native-action-ink);
+  --secondary: var(--native-ink-2);
+  --success: var(--native-success);
+  --warning: var(--native-ink-2);
+  --danger: var(--native-error);
+  --info: var(--native-ink-2);
+  --default-ink: var(--native-ink-2);
+  --primary-ink: var(--native-ink);
+  --secondary-ink: var(--native-ink-2);
+  --success-ink: var(--native-success);
+  --warning-ink: var(--native-ink-2);
+  --danger-ink: var(--native-error);
+  --info-ink: var(--native-ink-2);
+  --default-soft: var(--content2);
+  --default-soft-hover: var(--native-well);
+  --default-line: var(--native-hairline);
+  --primary-soft: var(--default-soft);
+  --primary-soft-hover: var(--default-soft-hover);
+  --primary-line: var(--default-line);
+  --secondary-soft: var(--default-soft);
+  --secondary-soft-hover: var(--default-soft-hover);
+  --secondary-line: var(--default-line);
+  --success-soft: var(--default-soft);
+  --success-soft-hover: var(--default-soft-hover);
+  --success-line: var(--default-line);
+  --warning-soft: var(--default-soft);
+  --warning-soft-hover: var(--default-soft-hover);
+  --warning-line: var(--default-line);
+  --danger-soft: var(--default-soft);
+  --danger-soft-hover: var(--default-soft-hover);
+  --danger-line: var(--default-line);
+  --info-soft: var(--default-soft);
+  --info-soft-hover: var(--default-soft-hover);
+  --info-line: var(--default-line);
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --native-canvas: var(--native-canvas-dark);
+  --native-well: #2a2a2e;
+  --native-hairline: #303034;
+  --native-ink: #f5f5f7;
+  --native-ink-2: #98989f;
+  --native-ink-3: #4a4a50;
+  --native-amber: #e9b45c;
+  --native-glow: #f3cb84;
+  --native-sky: #141a20;
+  --native-horizon: #171514;
+  --native-disc: rgb(243 203 132 / 22%);
+  --native-glow-opacity: 17%;
+  --native-scenic-glow-opacity: 26%;
+  --native-glass: rgb(44 44 48 / 60%);
+  --native-glass-clear: rgb(44 44 48 / 40%);
+  --native-glass-fallback: rgb(44 44 48 / 84%);
+  --native-rim: rgb(255 255 255 / 11%);
+  --native-rim-top: rgb(255 255 255 / 18%);
+  --native-rim-bottom: rgb(255 255 255 / 4%);
+  --native-shadow: none;
+  --native-segment: #424246;
+  --native-segment-shadow: none;
+  --native-error: #ec8c7a;
+  --native-success: #8ab59a;
+  --native-scrim: rgb(0 0 0 / 52%);
+}
+
+/* Stored user choices override the Native accent without changing its surface roles. */
+:root[data-custom-accent] {
+  --native-tint: var(--mantine-primary-color-filled);
+  --native-glow: color-mix(in srgb, var(--native-tint) 42%, #fff);
+}
+
+@media (max-width: 389px) {
+  :root {
+    --native-hero-figure: 80px;
+    --native-hero-gutter: 16px;
+  }
+}
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root {
+    --native-glass-fill: var(--native-glass-fallback);
+    --native-clear-fill: var(--native-glass-fallback);
+  }
+}

@@ -1,4 +1,10 @@
-import { ArrowDown, ArrowRight, ArrowUp, Copy } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUp,
+  Copy,
+} from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { PanelHead } from "@/pages/dashboard/components/panel";
@@ -83,6 +89,7 @@ export function ForwardOverview({
               items.map((forward) => (
                 <li key={forward.id} className="dash-row dash-forward-row">
                   <span className="dash-row-name" title={forward.name}>
+                    <ArrowLeftRight aria-hidden size={18} />
                     {forward.name}
                   </span>
                   <span className="dash-row-meta" title={tunnelName}>

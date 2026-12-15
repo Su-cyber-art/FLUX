@@ -2321,7 +2321,7 @@ export default function ForwardPage() {
             }
           >
             {viewMode === "grouped" ? (
-              <div className="forward-table forward-list">
+              <div className="forward-table forward-list native-glass">
                 <ForwardListHeader
                   isAllSelected={isAllSelected}
                   isIndeterminate={isIndeterminate}
@@ -2461,7 +2461,7 @@ export default function ForwardPage() {
                                 }
                               >
                                 {viewMode === "grouped" ? (
-                                  <div className="forward-table forward-list">
+                                  <div className="forward-table forward-list native-glass">
                                     <ForwardListHeader
                                       isAllSelected={
                                         tunnelSortableForwardIds.length > 0 &&

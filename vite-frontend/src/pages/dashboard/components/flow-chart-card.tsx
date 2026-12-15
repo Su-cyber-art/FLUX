@@ -1,7 +1,6 @@
 import {
   Area,
   AreaChart,
-  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -12,7 +11,11 @@ import { ChartLine } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import {
   chartAxisProps,
-  chartGridProps,
+  chartTimeAxisProps,
+  chartLineProps,
+  chartStrokes,
+  ChartNowMarker,
+  ChartStamps,
   chartTooltipProps,
 } from "@/components/chart-theme";
 
@@ -33,20 +36,11 @@ const compactBytes = (value: number | string) => {
   if (!Number.isFinite(v)) return String(value);
   if (v === 0) return "0";
   if (v < 1024) return `${v}B`;
-  if (v < 1024 ** 2) return `${(v / 1024).toFixed(1)}K`;
-  if (v < 1024 ** 3) return `${(v / 1024 ** 2).toFixed(1)}M`;
+  if (v < 1024 ** 2) return `${Math.round(v / 1024)}K`;
+  if (v < 1024 ** 3) return `${Math.round(v / 1024 ** 2)}M`;
 
   return `${(v / 1024 ** 3).toFixed(1)}G`;
 };
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="chart-stat">
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </div>
-  );
-}
 
 export const FlowChartCard = ({
   hasData,
@@ -60,107 +54,99 @@ export const FlowChartCard = ({
   );
   // An all-zero series is a flat line on an arbitrary axis; say so instead.
   const showChart = hasData && total > 0;
+  const latest = chartData[chartData.length - 1];
 
   return (
-    <Card className="dash-panel">
-      <div data-flush className="dash-panel-head">
-        <div className="min-w-0">
-          <h2 className="dash-panel-title">近 24 小时流量</h2>
-          <p className="dash-panel-desc mt-0.5">按小时统计的计费流量</p>
-        </div>
-        {showChart && (
-          <dl className="m-0 flex items-center gap-5">
-            <Stat label="合计" value={formatFlow(total)} />
-            <Stat
-              label={peak.time ? `峰值 · ${peak.time}` : "峰值"}
-              value={formatFlow(peak.flow)}
-            />
-          </dl>
-        )}
+    <Card className="dash-panel dash-flow-card">
+      <div className="dash-panel-head">
+        <h2 className="dash-panel-title">近 24 小时流量</h2>
+        <span className="dash-panel-desc">按小时统计</span>
       </div>
       {!showChart ? (
-        <p className="chart-empty pt-2">
-          <ChartLine size={15} />
+        <p className="chart-empty">
+          <ChartLine size={18} />
           {hasData ? "近 24 小时没有产生流量" : "暂无流量统计数据"}
         </p>
       ) : (
-        <div className="flow-chart chart-frame h-[220px] w-full px-2 pb-3">
-          <ResponsiveContainer height="100%" width="100%">
-            <AreaChart
-              data={chartData}
-              margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
-            >
-              <defs>
-                <linearGradient
-                  id="dashboard-flow-fill"
-                  x1="0"
-                  x2="0"
-                  y1="0"
-                  y2="1"
-                >
-                  <stop
-                    className="flow-chart-stop"
-                    offset="0%"
-                    stopOpacity={0.18}
-                  />
-                  <stop
-                    className="flow-chart-stop"
-                    offset="100%"
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              </defs>
-              <CartesianGrid {...chartGridProps} />
-              <XAxis
-                {...chartAxisProps}
-                dataKey="time"
-                interval="preserveStartEnd"
-                minTickGap={28}
-              />
-              <YAxis
-                {...chartAxisProps}
-                tickFormatter={compactBytes}
-                width={48}
-              />
-              <Tooltip
-                content={({
-                  active,
-                  payload,
-                  label,
-                }: {
-                  active?: boolean;
-                  payload?: Array<{ value?: number | string }>;
-                  label?: string | number;
-                }) => {
-                  if (!active || !payload?.length) return null;
-                  const value = Number(payload[0]?.value);
+        <>
+          <div className="flow-chart chart-frame">
+            <ResponsiveContainer height="100%" width="100%">
+              <AreaChart
+                data={chartData}
+                margin={{ top: 16, right: 28, left: 0, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient
+                    id="dashboard-flow-fill"
+                    x1="0"
+                    x2="0"
+                    y1="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor="var(--native-glow)"
+                      stopOpacity={0.42}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="var(--native-glow)"
+                      stopOpacity={0.04}
+                    />
+                  </linearGradient>
+                </defs>
+                <XAxis {...chartTimeAxisProps} />
+                <YAxis
+                  {...chartAxisProps}
+                  tickFormatter={compactBytes}
+                  width={53}
+                />
+                <Tooltip
+                  content={({
+                    active,
+                    payload,
+                    label,
+                  }: {
+                    active?: boolean;
+                    payload?: Array<{ value?: number | string }>;
+                    label?: string | number;
+                  }) => {
+                    if (!active || !payload?.length) return null;
+                    const value = Number(payload[0]?.value);
 
-                  return (
-                    <div style={chartTooltipProps.contentStyle}>
-                      <p style={chartTooltipProps.labelStyle}>{label}</p>
-                      <p className="text-[12.5px] font-semibold tabular-nums text-foreground">
-                        {formatFlow(Number.isFinite(value) ? value : 0)}
-                      </p>
-                    </div>
-                  );
-                }}
-                cursor={chartTooltipProps.cursor}
-              />
-              <Area
-                activeDot={{ r: 3.5, strokeWidth: 2 }}
-                className="flow-chart-area"
-                dataKey="flow"
-                fill="url(#dashboard-flow-fill)"
-                fillOpacity={1}
-                // The dashboard polls every few seconds; animating each refresh would replay the curve.
-                isAnimationActive={false}
-                strokeLinecap="round"
-                strokeWidth={1.5}
-                type="monotone"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+                    return (
+                      <div style={chartTooltipProps.contentStyle}>
+                        <p style={chartTooltipProps.labelStyle}>{label}</p>
+                        <p className="text-[12.5px] font-semibold tabular-nums text-foreground">
+                          {formatFlow(Number.isFinite(value) ? value : 0)}
+                        </p>
+                      </div>
+                    );
+                  }}
+                  cursor={chartTooltipProps.cursor}
+                />
+                <Area
+                  {...chartLineProps}
+                  dataKey="flow"
+                  fill="url(#dashboard-flow-fill)"
+                  fillOpacity={1}
+                  stroke={chartStrokes.primary}
+                />
+                <ChartNowMarker time={latest?.time} value={latest?.flow} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <ChartStamps
+            values={[
+              { label: "合计", value: formatFlow(total) },
+              { label: `峰值 · ${peak.time}`, value: formatFlow(peak.flow) },
+              {
+                label: `本小时 · ${latest?.time ?? ""}`,
+                value: formatFlow(latest?.flow ?? 0),
+              },
+            ]}
+          />
+        </>
       )}
     </Card>
   );

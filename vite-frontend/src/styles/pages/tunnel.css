@@ -6,7 +6,7 @@
     align-items: center;
     gap: 4px 16px;
     margin: -4px 0 14px;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .tunnel-summary strong {
@@ -14,14 +14,14 @@
     color: var(--foreground);
   }
   .tunnel-summary .status-dot {
-    font-size: 12px;
+    font-size: var(--native-caption);
   }
 
   /* --- Shared bits --- */
   .tunnel-name {
     min-width: 0;
     overflow: hidden;
-    font-size: 14px;
+    font-size: var(--native-body);
     font-weight: 600;
     line-height: 1.35;
     color: var(--foreground);
@@ -34,7 +34,7 @@
     min-width: 0;
     margin: 2px 0 0;
     overflow: hidden;
-    font-size: 12px;
+    font-size: var(--native-caption);
     line-height: 1.5;
     color: var(--default-500);
     white-space: nowrap;
@@ -45,13 +45,13 @@
     color: var(--default-400);
   }
   .tunnel-meta .mono-value {
-    font-size: 11.5px;
+    font-size: var(--native-caption);
     color: var(--default-600);
   }
   .tunnel-best-exit {
     max-width: 100%;
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .tunnel-actions {
@@ -74,7 +74,7 @@
     width: 22px;
     height: 24px;
     margin: -2px -6px 0 0;
-    border-radius: 6px;
+    border-radius: var(--native-radius-ribbon);
     color: var(--default-400);
     cursor: grab;
     touch-action: none;
@@ -103,7 +103,7 @@
     gap: 6px;
     min-width: 0;
     max-width: 100%;
-    font-size: 12.5px;
+    font-size: var(--native-caption);
     color: var(--default-800);
   }
   .tunnel-node::before {
@@ -111,7 +111,7 @@
     flex: none;
     width: 6px;
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--native-radius-full);
     background: var(--default-400);
   }
   .tunnel-node[data-online]::before {
@@ -184,12 +184,13 @@
   .tunnel-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-    gap: 12px;
+    gap: var(--native-panel-gap);
   }
   .tunnel-card {
+    border-radius: var(--native-radius-tile);
     gap: 10px;
     height: 100%;
-    padding: 14px 14px 0;
+    padding: 16px var(--native-panel-pad) 0;
   }
   .tunnel-card[data-disabled] .tunnel-path,
   .tunnel-card[data-disabled] .tunnel-name {
@@ -207,7 +208,7 @@
     justify-content: flex-end;
     margin: auto -8px 0;
     padding: 6px 4px 6px 8px;
-    border-top: 1px solid var(--border);
+    border-top: 0.5px solid var(--native-hairline);
   }
 
   /* --- List route: one line with muted role prefixes --- */
@@ -234,11 +235,8 @@
   /* --- List view: data table that stacks when narrow --- */
   .tunnel-list {
     container: tunnel-list / inline-size;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--native-radius-panel);
     overflow: hidden;
-    background: var(--content1);
-    box-shadow: var(--elevation-1);
   }
   .tunnel-list-head {
     display: none;
@@ -252,12 +250,15 @@
     align-items: center;
     gap: 6px 10px;
     padding: 10px 8px 10px 14px;
-    font-size: 13px;
-    background: var(--content1);
+    font-size: var(--native-label);
+    min-height: var(--native-row-two-line);
     transition: background-color var(--duration-fast) ease;
   }
   .tunnel-row + .tunnel-row {
-    border-top: 1px solid var(--border);
+    background-image: linear-gradient(var(--native-hairline), var(--native-hairline));
+    background-size: calc(100% - var(--native-list-inset)) 0.5px;
+    background-position: right top;
+    background-repeat: no-repeat;
   }
   .tunnel-row:hover {
     background: var(--content2);
@@ -277,7 +278,7 @@
     min-width: 0;
   }
   .tunnel-row .tunnel-name {
-    font-size: 13px;
+    font-size: var(--native-label);
     font-weight: 550;
   }
   .tunnel-cell-route {
@@ -303,7 +304,7 @@
       column-gap: 16px;
     }
     .tunnel-row {
-      min-height: 48px;
+      min-height: var(--native-row);
       padding-block: 6px;
     }
     .tunnel-list-head {
@@ -311,11 +312,10 @@
       align-items: center;
       height: 36px;
       padding: 0 8px 0 14px;
-      font-size: 12px;
+      font-size: var(--native-caption);
       font-weight: 500;
       color: var(--default-500);
-      background: var(--content2);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 0.5px solid var(--native-hairline);
     }
     .tunnel-list-head > div {
       white-space: nowrap;
@@ -351,7 +351,7 @@
     gap: 12px;
     padding: 12px 14px 14px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--native-radius-tile);
     background: var(--content2);
   }
   .tunnel-hop-head {
@@ -367,14 +367,14 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    border-radius: 999px;
+    border-radius: var(--native-radius-full);
     background: var(--primary-soft);
     color: var(--primary-ink);
     font-size: 11px;
     font-weight: 600;
   }
   .tunnel-hop-title {
-    font-size: 13px;
+    font-size: var(--native-label);
     font-weight: 550;
     color: var(--foreground);
   }
@@ -382,15 +382,15 @@
     margin: 0;
     padding: 18px 12px;
     border: 1px dashed var(--border-strong);
-    border-radius: 10px;
-    font-size: 12.5px;
+    border-radius: var(--native-radius-tile);
+    font-size: var(--native-caption);
     color: var(--default-500);
     text-align: center;
   }
   .tunnel-form-advanced {
     margin-top: 16px;
     padding-top: 4px;
-    border-top: 1px solid var(--border);
+    border-top: 0.5px solid var(--native-hairline);
   }
   .tunnel-form-advanced .mantine-Accordion-control {
     padding-inline: 0;

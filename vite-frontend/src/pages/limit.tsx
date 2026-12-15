@@ -320,7 +320,7 @@ export default function LimitPage() {
           />
         )
       ) : viewMode === "list" ? (
-        <div className="access-table limit-table">
+        <div className="access-table limit-table native-glass">
           <div className="access-table-head" role="presentation">
             <span className="limit-cell-name">策略名称</span>
             <span className="limit-cell-speed">带宽上限</span>

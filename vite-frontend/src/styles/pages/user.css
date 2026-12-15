@@ -3,12 +3,13 @@
   .user-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    gap: 12px;
+    gap: var(--native-panel-gap);
   }
   .user-card {
+    border-radius: var(--native-radius-tile);
     gap: 12px;
     height: 100%;
-    padding: 14px 16px 14px;
+    padding: 16px var(--native-panel-pad);
   }
   .user-card .user-actions {
     margin-right: -8px;
@@ -20,7 +21,7 @@
     min-width: 0;
   }
   .user-card-head .status-dot {
-    font-size: 12px;
+    font-size: var(--native-caption);
   }
   .user-card-meta {
     display: flex;
@@ -28,7 +29,7 @@
     align-items: center;
     gap: 6px 14px;
     margin-top: auto;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .user-card-meta > span {
@@ -51,7 +52,7 @@
     gap: 0;
   }
   .user-expiry {
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
     white-space: nowrap;
   }
@@ -66,11 +67,8 @@
      once the container is wide enough. ---------- */
   .user-list {
     container: user-list / inline-size;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--native-radius-panel);
     overflow: hidden;
-    background: var(--content1);
-    box-shadow: var(--elevation-1);
   }
   .user-list-head {
     display: none;
@@ -86,12 +84,15 @@
     align-items: center;
     gap: 10px 12px;
     padding: 12px 10px 12px 14px;
-    font-size: 13px;
-    background: var(--content1);
+    font-size: var(--native-label);
+    min-height: var(--native-row-two-line);
     transition: background-color var(--duration-fast) ease;
   }
   .user-row + .user-row {
-    border-top: 1px solid var(--border);
+    background-image: linear-gradient(var(--native-hairline), var(--native-hairline));
+    background-size: calc(100% - var(--native-list-inset)) 0.5px;
+    background-position: right top;
+    background-repeat: no-repeat;
   }
   .user-row:hover {
     background: var(--content2);
@@ -122,7 +123,7 @@
     align-items: center;
     gap: 6px;
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-600);
     font-variant-numeric: tabular-nums;
   }
@@ -138,7 +139,7 @@
   .user-cell-rules,
   .user-cell-reset {
     min-width: 0;
-    font-size: 12.5px;
+    font-size: var(--native-caption);
     color: var(--default-700);
     white-space: nowrap;
     overflow: hidden;
@@ -156,7 +157,7 @@
   }
   .user-cell-label {
     margin-right: 6px;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .user-cell-flow .user-cell-label {
@@ -164,7 +165,7 @@
   }
 
   /* Medium: one line per user; quota and reset day drop out. */
-  @container user-list (min-width: 760px) {
+  @container user-list (min-width: 830px) {
     .user-list-head,
     .user-row {
       grid-template-columns:
@@ -174,7 +175,7 @@
       column-gap: 16px;
     }
     .user-row {
-      min-height: 52px;
+      min-height: var(--native-row);
       padding: 8px 10px 8px 16px;
     }
     .user-list-head {
@@ -182,11 +183,10 @@
       align-items: center;
       height: 36px;
       padding: 0 10px 0 16px;
-      font-size: 12px;
+      font-size: var(--native-caption);
       font-weight: 500;
       color: var(--default-500);
-      background: var(--content2);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 0.5px solid var(--native-hairline);
     }
     .user-cell-quota,
     .user-cell-reset {
@@ -206,7 +206,7 @@
   }
 
   /* Wide: the full table. */
-  @container user-list (min-width: 1080px) {
+  @container user-list (min-width: 1120px) {
     .user-list-head,
     .user-row {
       grid-template-columns:
@@ -231,25 +231,25 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--native-radius-tile);
   }
   .user-pick-row {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 40px;
+    min-height: var(--native-row);
     padding: 4px 10px 4px 12px;
     cursor: pointer;
     transition: background-color var(--duration-fast) ease;
   }
   .user-pick-row + .user-pick-row {
-    border-top: 1px solid var(--border);
+    border-top: 0.5px solid var(--native-hairline);
   }
   .user-pick-row:hover {
     background: var(--content2);
   }
   .user-pick-row:focus-visible {
-    outline: 2px solid var(--mantine-primary-color-filled);
+    outline: 2px solid var(--native-tint);
     outline-offset: -2px;
   }
   .user-pick-row[data-selected] {
@@ -261,7 +261,7 @@
   }
   .user-perm-list {
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--native-radius-tile);
     overflow: hidden;
   }
   .user-perm-row {
@@ -271,7 +271,7 @@
     transition: background-color var(--duration-fast) ease;
   }
   .user-perm-row + .user-perm-row {
-    border-top: 1px solid var(--border);
+    border-top: 0.5px solid var(--native-hairline);
   }
   .user-perm-row:hover {
     background: var(--content2);

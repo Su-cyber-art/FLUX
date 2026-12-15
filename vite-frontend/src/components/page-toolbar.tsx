@@ -127,8 +127,8 @@ export function ViewModeToggle({
           value: "grid",
           label: (
             <span className="flex items-center gap-1.5">
-              <LayoutGrid size={15} />
-              <span className="hidden sm:inline">卡片</span>
+              <LayoutGrid aria-hidden size={15} />
+              <span className="sr-only sm:not-sr-only">卡片</span>
             </span>
           ),
         },
@@ -136,8 +136,8 @@ export function ViewModeToggle({
           value: "list",
           label: (
             <span className="flex items-center gap-1.5">
-              <List size={15} />
-              <span className="hidden sm:inline">列表</span>
+              <List aria-hidden size={15} />
+              <span className="sr-only sm:not-sr-only">列表</span>
             </span>
           ),
         },

@@ -4,11 +4,8 @@ import type { RealtimeNodeMetric } from "@/pages/node/monitor-format";
 import { SegmentedControl, Group, Button } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity,
   ArrowRightLeft,
   CircleAlert,
-  Cpu,
-  Gauge,
   LayoutGrid,
   List,
   RefreshCw,
@@ -285,27 +282,23 @@ export default function MonitorPage() {
               </span>
             )
           }
-          icon={<Activity />}
           label="在线节点"
           unit={`/ ${nodeMap.size}`}
           value={aggregateMetrics.onlineCount}
         />
         <KpiCell
           caption={<span>{reportingCaption}</span>}
-          icon={<Cpu />}
           label="平均 CPU 负载"
           unit="%"
           value={aggregateMetrics.avgCpu.toFixed(1)}
         />
         <KpiCell
           caption={<span>TCP 与 UDP 连接合计</span>}
-          icon={<ArrowRightLeft />}
           label="活跃连接"
           value={aggregateMetrics.totalConns}
         />
         <KpiCell
           caption={<span>在线节点收发速率合计</span>}
-          icon={<Gauge />}
           label="实时带宽"
           unit={bandwidth.unit}
           value={bandwidth.value}

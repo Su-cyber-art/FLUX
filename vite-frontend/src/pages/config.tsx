@@ -1372,7 +1372,7 @@ export default function ConfigPage() {
         />
 
         {hasChanges && (
-          <div className="config-save-bar" role="status">
+          <div className="config-save-bar native-glass" role="status">
             <span className="status-dot" data-tone="warning">
               有未保存的配置修改
             </span>
@@ -1386,6 +1386,7 @@ export default function ConfigPage() {
                 放弃修改
               </Button>
               <Button
+                className="native-primary"
                 leftSection={<Save size={14} />}
                 loading={saving}
                 size="sm"

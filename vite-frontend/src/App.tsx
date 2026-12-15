@@ -96,46 +96,25 @@ function App() {
           ? siteConfig.app_bg_image_dark
           : siteConfig.app_bg_image_light) || siteConfig.app_bg_image;
 
-      if (customBg) {
-        if (customBg === "theme") {
-          document.documentElement.style.removeProperty("--custom-bg-image");
-          document.documentElement.style.removeProperty("--custom-bg-color");
-          document.documentElement.classList.add("has-theme-bg");
-          document.documentElement.classList.remove("has-custom-bg");
-        } else if (
-          customBg.startsWith("http") ||
-          customBg.startsWith("data:") ||
-          customBg.startsWith("/") ||
-          customBg.startsWith("blob:")
-        ) {
-          document.documentElement.style.setProperty(
-            "--custom-bg-image",
-            `url(${customBg})`,
-          );
-          document.documentElement.style.setProperty(
-            "--custom-bg-color",
-            "transparent",
-          );
-          document.documentElement.classList.add("has-custom-bg");
-          document.documentElement.classList.remove("has-theme-bg");
-        } else {
-          // Assume solid color like "#ffffff", "white", etc.
-          document.documentElement.style.setProperty(
-            "--custom-bg-image",
-            "none",
-          );
-          document.documentElement.style.setProperty(
-            "--custom-bg-color",
-            customBg,
-          );
-          document.documentElement.classList.add("has-custom-bg");
-          document.documentElement.classList.remove("has-theme-bg");
-        }
+      const root = document.documentElement;
+      const hasWallpaper = Boolean(customBg);
+
+      root.classList.toggle("has-custom-bg", hasWallpaper);
+      if (!hasWallpaper) {
+        root.style.removeProperty("--custom-bg-image");
+        root.style.removeProperty("--custom-bg-color");
+
+        return;
+      }
+      if (/^(?:https?:|data:|\/|blob:)/i.test(customBg)) {
+        root.style.setProperty("--custom-bg-image", `url(${customBg})`);
+        root.style.removeProperty("--custom-bg-color");
       } else {
-        document.documentElement.style.removeProperty("--custom-bg-image");
-        document.documentElement.style.removeProperty("--custom-bg-color");
-        document.documentElement.classList.remove("has-custom-bg");
-        document.documentElement.classList.remove("has-theme-bg");
+        root.style.setProperty("--custom-bg-image", "none");
+        root.style.setProperty(
+          "--custom-bg-color",
+          customBg === "theme" ? "var(--native-canvas)" : customBg,
+        );
       }
     };
 

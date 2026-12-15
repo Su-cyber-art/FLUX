@@ -54,6 +54,7 @@ export const PageErrorState = ({ message, className }: StateProps) => (
     <ThemeIcon
       className="empty-state-icon"
       color="red"
+      data-tone="danger"
       radius="md"
       size={36}
       variant="light"
@@ -84,7 +85,7 @@ export const EmptyStateCard = ({
   action?: React.ReactNode;
   tone?: "primary" | "default";
 }) => (
-  <Card className="items-center border-dashed px-6 py-12 text-center">
+  <Card className="items-center px-6 py-10 text-center">
     <ThemeIcon
       className="empty-state-icon"
       color={tone === "default" ? "gray" : undefined}

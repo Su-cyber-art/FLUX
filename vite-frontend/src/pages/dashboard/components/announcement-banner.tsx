@@ -19,15 +19,15 @@ export const AnnouncementBanner = ({
   }
 
   return (
-    <Card className="border-primary-line bg-primary-soft">
+    <Card>
       <CardBody className="px-4 py-3">
         <div className="flex items-start gap-2.5">
           <Info className="mt-[3px] shrink-0 text-primary-ink" size={15} />
           <div className="flex-1 min-w-0">
-            <h3 className="mb-0.5 text-[13px] font-semibold text-foreground">
+            <h3 className="mb-0.5 text-[var(--native-body)] font-semibold text-foreground">
               公告
             </h3>
-            <div className="text-[13px] text-default-700 break-words leading-relaxed">
+            <div className="text-[var(--native-label)] text-default-700 break-words leading-relaxed">
               <ReactMarkdown
                 components={{
                   p: ({ children }) => (

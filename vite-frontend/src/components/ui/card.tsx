@@ -9,7 +9,6 @@ export function Card({
 }: React.ComponentPropsWithoutRef<"div">) {
   return (
     <Paper
-      withBorder
       className={cn("app-card min-w-0", className)}
       data-slot="card"
       radius="lg"

@@ -1,10 +1,8 @@
 @layer components {
-  /* Profile: one ~760px column; account row, then settings cards
-     (.settings-card / .settings-row live in pages/config.css). */
   .profile-page {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--native-panel-gap);
     width: 100%;
     max-width: 760px;
   }
@@ -13,10 +11,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 14px;
-    padding: 16px 20px;
-  }
-  .profile-account:hover {
-    border-color: var(--border);
+    min-height: 72px;
+    padding: 16px var(--native-panel-pad);
   }
   .profile-avatar {
     display: flex;
@@ -26,10 +22,9 @@
     width: 40px;
     height: 40px;
     border-radius: 999px;
-    border: 1px solid var(--primary-line);
-    background: var(--primary-soft);
-    color: var(--primary-ink);
-    font-size: 14px;
+    background: var(--native-well);
+    color: var(--native-ink);
+    font-size: var(--native-body);
     font-weight: 600;
     letter-spacing: 0.02em;
   }
@@ -42,8 +37,9 @@
     align-items: center;
     gap: 12px;
     min-width: 0;
-    padding: 11px 20px;
-    border-top: 1px solid var(--border);
+    min-height: var(--native-row-two-line);
+    padding: 11px var(--native-panel-pad);
+    border-top: 0.5px solid var(--native-hairline);
     background: transparent;
     transition: background-color var(--duration-fast) ease;
   }
@@ -54,7 +50,7 @@
     background: var(--content2);
   }
   .profile-shortcut:focus-visible {
-    outline: 2px solid var(--mantine-primary-color-filled);
+    outline: 2px solid var(--native-tint);
     outline-offset: -2px;
   }
   @media (min-width: 48em) {
@@ -65,7 +61,7 @@
       border-top: 0;
     }
     .profile-shortcut:nth-child(even) {
-      border-left: 1px solid var(--border);
+      border-left: 0.5px solid var(--native-hairline);
     }
   }
   @media (max-width: 47.99em) {

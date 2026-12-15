@@ -62,7 +62,10 @@ export default function ChangePasswordPage() {
 
   return (
     <DefaultLayout>
-      <section aria-labelledby="change-password-title" className="auth-card">
+      <section
+        aria-labelledby="change-password-title"
+        className="auth-card native-glass"
+      >
         <header className="auth-card-head">
           <h1 id="change-password-title">完成账号安全设置</h1>
           <p>设置新的用户名和密码后才能继续使用面板。</p>

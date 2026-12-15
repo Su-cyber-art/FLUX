@@ -53,7 +53,7 @@ export function ServerCard({
 
   return (
     <button
-      className="mon-tile"
+      className="mon-tile native-glass"
       data-idle={live ? undefined : ""}
       type="button"
       onClick={onClick}

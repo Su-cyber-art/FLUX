@@ -196,7 +196,7 @@ function GroupPanel({
       {items.length === 0 ? (
         <div className="access-empty">{emptyText}</div>
       ) : (
-        <ul className="access-list">
+        <ul className="access-list native-glass">
           {items.map((item) => {
             const hidden = item.members.length - MEMBER_PREVIEW_LIMIT;
 
@@ -761,7 +761,7 @@ export default function GroupPage() {
               icon={ShieldCheck}
               title="权限分配"
             />
-            <div className="access-list">
+            <div className="access-list native-glass">
               <div className="group-grant-bar">
                 <Select
                   clearable

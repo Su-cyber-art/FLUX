@@ -1,8 +1,7 @@
 import { Network } from "lucide-react";
-import { Progress } from "@mantine/core";
 
 import { Card } from "@/components/ui/card";
-import { uiColor, usageTone } from "@/components/ui/shared";
+import { UsageBar } from "@/components/usage-meter";
 import { PanelHead } from "@/pages/dashboard/components/panel";
 import {
   UNLIMITED,
@@ -45,14 +44,7 @@ function Meter({
           <b>{used}</b> / {limit}
         </span>
       </div>
-      <Progress
-        aria-label={label}
-        color={
-          unlimited ? "var(--default-soft-hover)" : uiColor(usageTone(percent))
-        }
-        radius="xl"
-        value={unlimited ? 100 : percent}
-      />
+      <UsageBar label={label} percent={percent} unlimited={unlimited} />
     </div>
   );
 }
@@ -86,6 +78,7 @@ export function TunnelAccessList({
               <li key={tunnel.id} className="dash-row dash-tunnel-row">
                 <div className="min-w-0">
                   <p className="dash-row-name" title={tunnel.tunnelName}>
+                    <Network aria-hidden size={18} />
                     {tunnel.tunnelName}
                   </p>
                   <p className="dash-row-meta mt-0.5">

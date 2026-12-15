@@ -21,7 +21,6 @@ import {
   runServiceMonitor,
   updateServiceMonitor,
 } from "@/api";
-import { useChartPalette } from "@/components/chart-theme";
 import { confirmAction } from "@/components/confirm-host";
 import { EmptyStateCard } from "@/components/page-state";
 import { DistroIcon, parseDistroFromVersion } from "@/components/distro-icon";
@@ -90,7 +89,6 @@ export function MonitorView({
   wsConnecting,
   viewMode = "grid",
 }: MonitorViewProps) {
-  const palette = useChartPalette();
   const [detailNodeId, setDetailNodeId] = useState<number | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<number | null>(null);
   const [metrics, setMetrics] = useState<NodeMetricApiItem[]>([]);
@@ -905,7 +903,6 @@ export function MonitorView({
                 monitorResults={monitorResults}
                 monitorsLoading={monitorsLoading}
                 openResultsModal={openResultsModal}
-                palette={palette}
                 resolvedActiveMonitor={resolvedActiveMonitor}
                 resolvedActiveMonitorId={resolvedActiveMonitorId}
                 serviceMonitorRangeMs={serviceMonitorRangeMs}

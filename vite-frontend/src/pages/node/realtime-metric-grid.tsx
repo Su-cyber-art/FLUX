@@ -1,15 +1,4 @@
-import type { ReactNode } from "react";
-
-import {
-  Activity,
-  ArrowDown,
-  ArrowUp,
-  Clock,
-  Cpu,
-  HardDrive,
-  MemoryStick,
-  WifiOff,
-} from "lucide-react";
+import { Activity, WifiOff } from "lucide-react";
 
 import { KpiCell, KpiStrip } from "@/components/stat-card";
 import { UsageBar } from "@/components/usage-meter";
@@ -40,9 +29,10 @@ export function RealtimeMetricGrid({
     );
   }
 
-  const percentCell = (label: string, icon: ReactNode, percent: number) => (
+  const [down, downUnit] = formatBytesPerSecond(metric.netInSpeed).split(" ");
+  const [up, upUnit] = formatBytesPerSecond(metric.netOutSpeed).split(" ");
+  const percentCell = (label: string, percent: number) => (
     <KpiCell
-      icon={icon}
       label={label}
       meter={<UsageBar label={label} percent={percent} />}
       unit="%"
@@ -52,20 +42,20 @@ export function RealtimeMetricGrid({
 
   return (
     <KpiStrip columns={6} label="实时指标">
-      {percentCell("CPU", <Cpu />, metric.cpuUsage)}
-      {percentCell("内存", <MemoryStick />, metric.memoryUsage)}
-      {percentCell("磁盘", <HardDrive />, metric.diskUsage)}
+      {percentCell("CPU", metric.cpuUsage)}
+      {percentCell("内存", metric.memoryUsage)}
+      {percentCell("磁盘", metric.diskUsage)}
       <KpiCell
         caption={<span>入站</span>}
-        icon={<ArrowDown />}
         label="下行速度"
-        value={formatBytesPerSecond(metric.netInSpeed)}
+        unit={downUnit}
+        value={down}
       />
       <KpiCell
         caption={<span>出站</span>}
-        icon={<ArrowUp />}
         label="上行速度"
-        value={formatBytesPerSecond(metric.netOutSpeed)}
+        unit={upUnit}
+        value={up}
       />
       <KpiCell
         caption={
@@ -74,7 +64,7 @@ export function RealtimeMetricGrid({
             {metric.load15.toFixed(2)}
           </span>
         }
-        icon={<Clock />}
+        className="kpi-duration"
         label="运行时间"
         value={formatUptime(metric.uptime)}
       />

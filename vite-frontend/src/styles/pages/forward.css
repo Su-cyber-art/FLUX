@@ -7,11 +7,11 @@
     gap: 4px 16px;
     margin: -4px 0 18px;
     padding: 0 2px;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .forward-summary .status-dot {
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: inherit;
   }
 
@@ -28,11 +28,11 @@
     gap: 12px;
     margin-bottom: 14px;
     padding: 0 2px 8px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 0.5px solid var(--native-hairline);
   }
   .forward-owner-name {
     overflow: hidden;
-    font-size: 13px;
+    font-size: var(--native-label);
     font-weight: 600;
     color: var(--foreground);
     text-overflow: ellipsis;
@@ -40,7 +40,7 @@
   }
   .forward-owner-count {
     flex-shrink: 0;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .forward-owner-groups {
@@ -52,7 +52,7 @@
   .forward-group {
     position: relative;
     min-width: 0;
-    border-radius: 10px;
+    border-radius: var(--native-radius-tile);
   }
   .forward-group + .forward-group {
     margin-top: 20px;
@@ -63,7 +63,7 @@
   .forward-group[data-dragging] {
     z-index: 5;
     background: var(--background);
-    box-shadow: var(--elevation-3);
+    box-shadow: var(--native-shadow);
   }
   .forward-group-head {
     display: flex;
@@ -83,7 +83,7 @@
     min-width: 0;
     margin-left: -6px;
     padding: 4px 8px 4px 6px;
-    border-radius: 6px;
+    border-radius: var(--native-radius-ribbon);
     text-align: left;
     transition: background-color var(--duration-fast) ease;
   }
@@ -91,7 +91,7 @@
     background: var(--default-soft);
   }
   .forward-group-toggle:focus-visible {
-    outline: 2px solid var(--mantine-primary-color-filled);
+    outline: 2px solid var(--native-tint);
     outline-offset: 1px;
   }
   .forward-group-chevron {
@@ -104,7 +104,7 @@
   }
   .forward-group-name {
     overflow: hidden;
-    font-size: 13px;
+    font-size: var(--native-label);
     font-weight: 600;
     color: var(--foreground);
     text-overflow: ellipsis;
@@ -112,7 +112,7 @@
   }
   .forward-group-count {
     flex-shrink: 0;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
 
@@ -124,7 +124,7 @@
     justify-content: center;
     width: 24px;
     height: 28px;
-    border-radius: 6px;
+    border-radius: var(--native-radius-ribbon);
     color: var(--default-400);
     cursor: grab;
     touch-action: none;
@@ -145,7 +145,7 @@
     display: block;
     max-width: 100%;
     overflow: hidden;
-    font-size: 13.5px;
+    font-size: var(--native-body);
     font-weight: 600;
     line-height: 20px;
     color: var(--foreground);
@@ -163,14 +163,14 @@
     gap: 6px;
     min-width: 0;
     margin-top: 1px;
-    font-size: 12px;
+    font-size: var(--native-caption);
     line-height: 16px;
     color: var(--default-500);
     white-space: nowrap;
   }
   .forward-meta .status-dot {
     gap: 5px;
-    font-size: 12px;
+    font-size: var(--native-caption);
   }
   .forward-meta-sep {
     color: var(--default-300);
@@ -192,7 +192,7 @@
     background: var(--default-soft);
   }
   .forward-addr:focus-visible {
-    outline: 2px solid var(--mantine-primary-color-filled);
+    outline: 2px solid var(--native-tint);
     outline-offset: 1px;
   }
   .forward-addr-copy {
@@ -222,13 +222,13 @@
     font-variant-numeric: tabular-nums;
   }
   .forward-flow-total {
-    font-size: 13px;
-    font-weight: 550;
-    line-height: 18px;
+    font-size: var(--native-body);
+    font-weight: 600;
+    line-height: 1.35;
     color: var(--foreground);
   }
   .forward-flow-detail {
-    font-size: 12px;
+    font-size: var(--native-caption);
     line-height: 16px;
     color: var(--default-500);
   }
@@ -239,7 +239,7 @@
     color: var(--foreground);
   }
   .forward-state {
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
     white-space: nowrap;
   }
@@ -258,12 +258,13 @@
   .forward-card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    gap: 12px;
+    gap: var(--native-panel-gap);
   }
   .forward-card {
     height: 100%;
     gap: 10px;
-    padding: 12px 14px;
+    padding: 16px var(--native-panel-pad);
+    border-radius: var(--native-radius-tile);
   }
   .forward-card[data-selected] {
     border-color: var(--primary-line);
@@ -300,7 +301,7 @@
   .forward-card-route dt {
     flex-shrink: 0;
     width: 26px;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .forward-card-route dd {
@@ -315,7 +316,7 @@
     gap: 12px;
     margin-top: auto;
     padding-top: 10px;
-    border-top: 1px solid var(--border);
+    border-top: 0.5px solid var(--native-hairline);
   }
   .forward-card-actions {
     display: flex;
@@ -325,12 +326,10 @@
     margin: 0 -6px -2px 0;
   }
 
-  /* --- List view: one bordered table block per group --- */
+  /* List view follows each group's available width. */
   .forward-table {
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--content1);
+    border-radius: var(--native-radius-panel);
   }
   .forward-list {
     container: forward-list / inline-size;
@@ -348,12 +347,15 @@
       "lead flow actions";
     align-items: center;
     gap: 4px 10px;
-    padding: 10px 12px;
-    background: var(--content1);
+    padding: 10px var(--native-panel-pad);
+    min-height: var(--native-row-two-line);
     transition: background-color var(--duration-fast) ease;
   }
   .forward-row + .forward-row {
-    border-top: 1px solid var(--border);
+    background-image: linear-gradient(var(--native-hairline), var(--native-hairline));
+    background-size: calc(100% - var(--native-list-inset)) 0.5px;
+    background-position: right top;
+    background-repeat: no-repeat;
   }
   .forward-row:hover {
     background: var(--content2);
@@ -364,8 +366,8 @@
   .forward-row[data-dragging] {
     position: relative;
     z-index: 5;
-    background: var(--content1);
-    box-shadow: var(--elevation-3);
+    background: color-mix(in srgb, var(--native-glass) 80%, var(--native-canvas));
+    box-shadow: var(--native-shadow);
   }
   .forward-row-lead {
     grid-area: lead;
@@ -379,9 +381,9 @@
     min-width: 0;
   }
   .forward-row .forward-title {
-    font-size: 13px;
-    font-weight: 550;
-    line-height: 18px;
+    font-size: var(--native-body);
+    font-weight: 600;
+    line-height: 1.35;
   }
   .forward-row-in {
     grid-area: in;
@@ -399,7 +401,7 @@
   .forward-row-label {
     flex-shrink: 0;
     width: 26px;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .forward-row-flow {
@@ -437,12 +439,11 @@
       display: grid;
       align-items: center;
       height: 34px;
-      font-size: 12px;
+      font-size: var(--native-caption);
       font-weight: 500;
       color: var(--default-500);
       white-space: nowrap;
-      background: var(--content2);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 0.5px solid var(--native-hairline);
     }
     .forward-list-head .forward-row-flow {
       text-align: right;
@@ -451,7 +452,7 @@
       justify-content: flex-start;
     }
     .forward-row {
-      min-height: 48px;
+      min-height: var(--native-row);
       padding-block: 6px;
     }
     .forward-row-lead {

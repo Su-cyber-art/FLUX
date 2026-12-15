@@ -996,7 +996,7 @@ export default function UserPage() {
           />
         )
       ) : viewMode === "list" ? (
-        <div className="user-list">
+        <div className="user-list native-glass">
           <UserListHeader />
           {users.map((user) => (
             <UserRow key={user.id} handlers={userHandlers} user={user} />

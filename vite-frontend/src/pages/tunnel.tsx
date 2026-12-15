@@ -1303,7 +1303,7 @@ export default function TunnelPage() {
           />
         )
       ) : viewMode === "list" ? (
-        <div className="tunnel-list">
+        <div className="tunnel-list native-glass">
           <TunnelListHeader
             isAllSelected={allDisplayedSelected}
             isIndeterminate={selectedIds.size > 0 && !allDisplayedSelected}

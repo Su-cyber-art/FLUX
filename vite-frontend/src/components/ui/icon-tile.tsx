@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ThemeIcon } from "@mantine/core";
 
-import { uiColor, type SemanticColor } from "./shared";
+import { type SemanticColor } from "./shared";
 export interface IconTileProps {
   children: React.ReactNode;
   className?: string;
@@ -9,7 +9,7 @@ export interface IconTileProps {
   size?: "sm" | "md" | "lg";
   round?: boolean;
 }
-/** Tinted square (or circle) holding a lucide icon; replaces ad-hoc bg-x-100 icon wrappers. */
+/** Leading glyph with a consistent alignment column. */
 export function IconTile({
   children,
   className,
@@ -21,9 +21,9 @@ export function IconTile({
     <ThemeIcon
       aria-hidden
       className={className}
-      color={uiColor(tone)}
+      data-tone={tone}
       radius={round ? "xl" : "md"}
-      size={{ sm: 28, md: 36, lg: 40 }[size]}
+      size={{ sm: 24, md: 30, lg: 36 }[size]}
       variant="light"
     >
       {children}

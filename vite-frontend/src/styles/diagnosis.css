@@ -10,27 +10,26 @@
     gap: 8px;
     padding: 14px 0;
     margin: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--default-50);
+    border-radius: var(--native-radius-tile);
+    background: var(--content2);
   }
   .diagnosis-summary > div {
     min-width: 0;
     text-align: center;
   }
   .diagnosis-summary > div + div {
-    border-left: 1px solid var(--border);
+    border-left: 0.5px solid var(--native-hairline);
   }
   .diagnosis-summary dt {
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .diagnosis-count {
     margin: 4px 0 0;
-    font-size: 24px;
-    line-height: 1.2;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
+    font-size: var(--native-tile-figure);
+    line-height: 1.05;
+    font-weight: var(--native-figure-weight);
+    font-variant-numeric: proportional-nums;
   }
   .diagnosis-section {
     min-width: 0;
@@ -43,7 +42,7 @@
     margin-bottom: 9px;
   }
   .diagnosis-section-heading h3 {
-    font-size: 13px;
+    font-size: var(--native-body);
     font-weight: 600;
   }
   .diagnosis-entries {
@@ -52,14 +51,10 @@
   }
   .diagnosis-entry {
     min-width: 0;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--mantine-radius-md);
-    background: var(--content1);
+    padding: var(--native-panel-pad);
+    border-radius: var(--native-radius-tile);
+    background: var(--content2);
     animation: rise-in var(--duration-slow) var(--ease-out) backwards;
-  }
-  .diagnosis-entry[data-status="failed"] {
-    border-color: var(--mantine-color-red-outline);
   }
   .diagnosis-route {
     display: flex;
@@ -78,15 +73,13 @@
     flex: 0 0 24px;
     height: 24px;
     border-radius: 50%;
-    background: var(--mantine-color-teal-light);
-    color: var(--mantine-color-teal-light-color);
+    color: var(--native-success);
   }
   .diagnosis-entry[data-status="failed"] .diagnosis-status-icon {
-    background: var(--mantine-color-red-light);
-    color: var(--mantine-color-red-light-color);
+    color: var(--native-error);
   }
   .diagnosis-entry[data-status="pending"] .diagnosis-status-icon {
-    background: var(--mantine-color-orange-light);
+    color: var(--native-ink-2);
   }
   .diagnosis-route-text {
     flex: 1;
@@ -94,7 +87,7 @@
   }
   .diagnosis-route-text h4 {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--native-body);
     line-height: 1.55;
     font-weight: 600;
     overflow-wrap: anywhere;
@@ -110,7 +103,7 @@
     align-items: center;
     margin: 12px 0 0;
     padding-top: 12px;
-    border-top: 1px solid var(--border);
+    border-top: 0.5px solid var(--native-hairline);
   }
   .diagnosis-metrics > div {
     min-width: 0;
@@ -131,14 +124,14 @@
     font-variant-numeric: tabular-nums;
   }
   .diagnosis-metrics dd > span:not(.mantine-Badge-root) {
-    font-size: 12px;
+    font-size: var(--native-caption);
     margin-left: 2px;
     color: var(--default-500);
   }
   .diagnosis-message {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid var(--border);
+    border-top: 0.5px solid var(--native-hairline);
     overflow-wrap: anywhere;
   }
   @container diagnosis (min-width: 44rem) {
@@ -152,13 +145,13 @@
       margin: 0;
       padding: 0 0 0 18px;
       border-top: 0;
-      border-left: 1px solid var(--border);
+      border-left: 0.5px solid var(--native-hairline);
     }
     .diagnosis-message {
       margin: 0;
       padding: 0 0 0 18px;
       border-top: 0;
-      border-left: 1px solid var(--border);
+      border-left: 0.5px solid var(--native-hairline);
     }
   }
 }

@@ -167,10 +167,9 @@ export default function LoginPage() {
 
   return (
     <DefaultLayout>
-      <section aria-labelledby="login-title" className="auth-card">
+      <section aria-labelledby="login-title" className="auth-card native-glass">
         <header className="auth-card-head">
-          <h1 id="login-title">登录控制台</h1>
-          <p>欢迎回来，请使用你的面板账号登录。</p>
+          <h1 id="login-title">登录</h1>
         </header>
         <form noValidate onSubmit={form.onSubmit(submit)}>
           <Stack gap="sm">

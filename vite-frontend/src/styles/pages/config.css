@@ -1,26 +1,20 @@
 @layer components {
-  /* ── Settings (config + profile) ────────────────────────────────
-     Desktop: a sticky vertical section nav beside one ~760px column of
-     cards. Smaller screens: the nav becomes a sticky segmented scroller.
-     Selectors are scoped under .settings-* so they win over the legacy
-     .config-* / .settings-row rules still in responsive.css. */
   .settings-layout {
     display: grid;
-    gap: 16px;
+    gap: var(--native-panel-gap);
     min-width: 0;
   }
   .settings-column {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--native-panel-gap);
     min-width: 0;
     max-width: 760px;
   }
 
-  /* Section nav: segmented scroller by default. */
   .settings-nav {
     position: sticky;
-    top: calc(var(--app-shell-header-height, 52px) + 8px);
+    top: calc(var(--app-shell-header-height) + 8px);
     z-index: 20;
     display: flex;
     gap: 2px;
@@ -28,11 +22,8 @@
     padding: 3px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: color-mix(in srgb, var(--content2) 90%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(12px);
-    backdrop-filter: saturate(180%) blur(12px);
+    border-radius: var(--native-radius-full);
+    background: var(--native-well);
     scrollbar-width: none;
   }
   .settings-nav::-webkit-scrollbar {
@@ -43,10 +34,10 @@
     align-items: center;
     gap: 7px;
     flex-shrink: 0;
-    height: 28px;
+    min-height: 36px;
     padding: 0 10px;
-    border-radius: 6px;
-    font-size: 13px;
+    border-radius: var(--native-radius-full);
+    font-size: var(--native-label);
     font-weight: 500;
     color: var(--default-600);
     white-space: nowrap;
@@ -64,19 +55,14 @@
     color: var(--foreground);
   }
   .settings-nav-item:focus-visible {
-    outline: 2px solid var(--mantine-primary-color-filled);
+    outline: 2px solid var(--native-tint);
     outline-offset: -2px;
   }
   .settings-nav-item[data-active] {
-    background: var(--content1);
-    color: var(--foreground);
-    box-shadow:
-      0 0 0 1px var(--border),
-      0 1px 2px rgb(15 17 21 / 0.06);
-  }
-  [data-mantine-color-scheme="dark"] .settings-nav-item[data-active] {
-    background: var(--content3);
-    box-shadow: none;
+    background: var(--native-segment);
+    box-shadow: var(--native-segment-shadow);
+    color: var(--native-ink);
+    font-weight: 600;
   }
   .settings-nav-item[data-active] svg {
     color: var(--foreground);
@@ -84,11 +70,8 @@
 
   /* Cards */
   .settings-card {
-    scroll-margin-top: calc(var(--app-shell-header-height, 52px) + 60px);
+    scroll-margin-top: calc(var(--app-shell-header-height) + 60px);
     overflow: hidden;
-  }
-  .settings-card:hover {
-    border-color: var(--border);
   }
   .settings-card-head {
     display: flex;
@@ -96,12 +79,12 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 8px 16px;
-    padding: 14px 20px 13px;
-    border-bottom: 1px solid var(--border);
+    padding: 16px var(--native-panel-pad) 12px;
+    border-bottom: 0.5px solid var(--native-hairline);
   }
   .settings-card-head h2 {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--native-body);
     font-weight: 600;
     line-height: 1.45;
     letter-spacing: -0.005em;
@@ -109,7 +92,7 @@
   }
   .settings-card-head p {
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: var(--native-caption);
     line-height: 1.5;
     color: var(--default-500);
   }
@@ -129,7 +112,7 @@
     justify-content: center;
     gap: 8px;
     padding: 28px 20px;
-    font-size: 13px;
+    font-size: var(--native-label);
     color: var(--default-500);
   }
 
@@ -140,20 +123,23 @@
     align-items: center;
     gap: 10px 32px;
     min-width: 0;
-    padding: 14px 20px;
-    border-top: 0;
+    min-height: var(--native-row-two-line);
+    padding: 12px var(--native-panel-pad);
   }
   .settings-card .settings-row + .settings-row {
-    border-top: 1px solid var(--border);
+    background-image: linear-gradient(var(--native-hairline), var(--native-hairline));
+    background-repeat: no-repeat;
+    background-size: calc(100% - var(--native-panel-pad)) 0.5px;
+    background-position: right top;
   }
   .settings-row-label {
     display: flex;
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.5;
+    font-size: var(--native-body);
+    font-weight: 400;
+    line-height: 1.4;
     color: var(--foreground);
   }
   .settings-row[data-changed] .settings-row-label::after {
@@ -166,7 +152,7 @@
   }
   .settings-row-desc {
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: var(--native-caption);
     line-height: 1.55;
     color: var(--default-500);
   }
@@ -189,7 +175,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: var(--native-label);
     font-weight: 500;
     color: var(--foreground);
   }
@@ -204,17 +190,16 @@
     gap: 12px 20px;
     margin: 0;
     padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--native-radius-ribbon);
     background: var(--content2);
   }
   .settings-kv dt {
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
   .settings-kv dd {
     margin: 2px 0 0;
-    font-size: 13px;
+    font-size: var(--native-label);
     font-weight: 500;
     color: var(--foreground);
     overflow-wrap: anywhere;
@@ -224,33 +209,30 @@
   }
   .settings-notice {
     padding: 10px 12px;
-    border: 1px solid var(--warning-line);
-    border-radius: 8px;
+    border-radius: var(--native-radius-ribbon);
     background: var(--warning-soft);
     color: var(--warning-ink);
-    font-size: 12px;
+    font-size: var(--native-caption);
   }
 
   /* Accent swatches (theme settings). */
   .accent-choice {
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
+    width: var(--native-control);
+    height: var(--native-control);
+    border-radius: var(--native-radius-full);
     transition: box-shadow var(--duration-fast) ease;
   }
   .accent-choice:hover {
     box-shadow: 0 0 0 1px var(--border-strong);
   }
   .accent-choice:focus-visible {
-    outline: 2px solid var(--mantine-primary-color-filled);
+    outline: 2px solid var(--native-tint);
     outline-offset: 1px;
   }
   .accent-choice[aria-pressed="true"] {
-    box-shadow:
-      0 0 0 2px var(--content1),
-      0 0 0 3.5px var(--accent-swatch, var(--primary));
+    background: var(--native-well);
   }
 
   /* Brand asset uploader: a small preview tile next to its buttons. */
@@ -267,8 +249,7 @@
     width: 36px;
     height: 36px;
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--native-radius-ribbon);
     background: var(--content2);
     color: var(--default-400);
     font-size: 9px;
@@ -288,14 +269,14 @@
   .brand-asset-hint {
     flex-basis: 100%;
     margin: 0;
-    font-size: 12px;
+    font-size: var(--native-caption);
     color: var(--default-500);
   }
 
   /* Wallpapers */
   .wallpaper-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
     gap: 10px;
   }
   .wallpaper-tile {
@@ -303,13 +284,8 @@
     flex-direction: column;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--content1);
-    transition: border-color var(--duration-fast) ease;
-  }
-  .wallpaper-tile:hover {
-    border-color: var(--border-strong);
+    border-radius: var(--native-radius-tile);
+    background: var(--content2);
   }
   .wallpaper-preview {
     position: relative;
@@ -317,15 +293,14 @@
     align-items: center;
     justify-content: center;
     aspect-ratio: 16 / 7;
-    border-bottom: 1px solid var(--border);
-    background: repeating-linear-gradient(
-      135deg,
-      var(--content2) 0 8px,
-      transparent 8px 16px
-    );
+    background: var(--native-well);
   }
-  .wallpaper-preview[data-kind="theme"] {
-    background: linear-gradient(135deg, #f4f5f7 50%, #09090b 50%);
+  .wallpaper-preview[data-kind="theme"],
+  .wallpaper-preview[data-kind="none"] {
+    background-color: var(--native-canvas);
+  }
+  .wallpaper-preview[data-kind="none"] {
+    background-image: var(--native-quiet-atmosphere);
   }
   .wallpaper-preview img {
     position: absolute;
@@ -341,11 +316,11 @@
     align-items: center;
     gap: 10px;
     width: 100%;
+    min-height: var(--native-row);
     padding: 9px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--content1);
-    font-size: 13px;
+    border-radius: var(--native-radius-full);
+    background: transparent;
+    font-size: var(--native-label);
     color: var(--default-700);
     text-align: left;
     cursor: pointer;
@@ -354,34 +329,28 @@
       border-color var(--duration-fast) ease;
   }
   .backup-type:hover {
-    border-color: var(--border-strong);
+    background: var(--content2);
   }
   .backup-type .mantine-Checkbox-root {
     pointer-events: none;
   }
   .backup-type[aria-pressed="true"] {
-    border-color: var(--primary-line);
-    background: var(--primary-soft);
+    background: var(--native-well);
     color: var(--foreground);
   }
 
   /* Sticky unsaved-changes bar. */
   .config-save-bar {
     position: sticky;
-    bottom: calc(16px + var(--safe-area-bottom));
+    bottom: max(calc(16px + var(--safe-area-bottom)), var(--app-dock-clearance));
     z-index: 30;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
     padding: 8px 8px 8px 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--content1) 92%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
-    backdrop-filter: saturate(180%) blur(16px);
-    box-shadow: var(--elevation-3);
-    font-size: 13px;
+    border-radius: var(--native-radius-tile);
+    font-size: var(--native-label);
     animation: bar-rise 320ms var(--ease-spring) backwards;
   }
 
@@ -404,12 +373,12 @@
   }
   @media (min-width: 75em) {
     .settings-layout {
-      grid-template-columns: 184px minmax(0, 760px);
+      grid-template-columns: minmax(158px, 184px) minmax(0, 760px);
       align-items: start;
-      gap: 40px;
+      gap: 24px;
     }
     .settings-nav {
-      top: calc(var(--app-shell-header-height, 52px) + 28px);
+      top: calc(var(--app-shell-header-height) + 28px);
       flex-direction: column;
       gap: 1px;
       padding: 0;
@@ -421,19 +390,18 @@
       backdrop-filter: none;
     }
     .settings-nav-item {
-      height: 30px;
+      min-height: var(--native-control);
       padding: 0 10px;
     }
     .settings-nav-item:hover {
       background: color-mix(in srgb, var(--foreground) 4%, transparent);
     }
-    .settings-nav-item[data-active],
-    [data-mantine-color-scheme="dark"] .settings-nav-item[data-active] {
-      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+    .settings-nav-item[data-active] {
+      background: var(--native-well);
       box-shadow: none;
     }
     .settings-card {
-      scroll-margin-top: calc(var(--app-shell-header-height, 52px) + 24px);
+      scroll-margin-top: calc(var(--app-shell-header-height) + 24px);
     }
   }
   @media (max-width: 47.99em) {
@@ -457,8 +425,6 @@
     .wallpaper-preview {
       flex: 0 0 96px;
       aspect-ratio: auto;
-      border-bottom: 0;
-      border-right: 1px solid var(--border);
     }
   }
 }

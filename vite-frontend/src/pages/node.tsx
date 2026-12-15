@@ -1621,7 +1621,7 @@ export default function NodePage() {
           />
         )
       ) : viewMode === "list" ? (
-        <div className="node-list">
+        <div className="node-list native-glass">
           <NodeListHeader
             isAllSelected={allDisplayedSelected}
             isIndeterminate={selectedIds.size > 0 && !allDisplayedSelected}

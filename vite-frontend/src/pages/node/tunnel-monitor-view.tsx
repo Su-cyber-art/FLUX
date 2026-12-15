@@ -19,7 +19,6 @@ import {
   Line,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
@@ -59,10 +58,12 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { EmptyStateCard } from "@/components/page-state";
 import {
   chartAxisProps,
-  chartGridProps,
+  chartTimeAxisProps,
+  chartStrokes,
+  ChartNowMarker,
+  ChartStamps,
   chartLineProps,
   chartTooltipProps,
-  useChartPalette,
 } from "@/components/chart-theme";
 import {
   DEFAULT_TUNNEL_QUALITY_INTERVAL_SEC,
@@ -257,7 +258,7 @@ function TimeRangeSelect({
   );
 }
 
-/** Shared shell for the tunnel charts: header row, legend, compact states. */
+/** Shared panel for the tunnel history charts. */
 function ChartPanel({
   title,
   description,
@@ -269,7 +270,7 @@ function ChartPanel({
   emptyText,
   refreshLabel,
   onRefresh,
-  legend,
+  values,
   children,
 }: {
   title: string;
@@ -282,7 +283,7 @@ function ChartPanel({
   emptyText: string;
   refreshLabel: string;
   onRefresh: () => void;
-  legend: { name: string; color: string }[];
+  values: { label: string; value: string; stroke: string }[];
   children: React.ReactNode;
 }) {
   return (
@@ -292,37 +293,20 @@ function ChartPanel({
           <h2 className="dash-panel-title">{title}</h2>
           <p className="dash-panel-desc mt-0.5">{description}</p>
         </div>
-        <div className="flex items-center gap-3">
-          {hasData && !loading && !error && (
-            <div className="chart-legend hidden sm:flex">
-              {legend.map((item) => (
-                <span
-                  key={item.name}
-                  className="chart-legend-item"
-                  style={
-                    { "--legend-color": item.color } as React.CSSProperties
-                  }
-                >
-                  {item.name}
-                </span>
-              ))}
-            </div>
-          )}
-          <div className="flex items-center gap-1.5">
-            <TimeRangeSelect value={rangeMs} onChange={onRangeChange} />
-            <MantineTooltip label="刷新">
-              <ActionIcon
-                aria-label={refreshLabel}
-                color="gray"
-                loading={loading}
-                size={30}
-                variant="subtle"
-                onClick={onRefresh}
-              >
-                <RefreshCw size={14} />
-              </ActionIcon>
-            </MantineTooltip>
-          </div>
+        <div className="flex items-center gap-1.5">
+          <TimeRangeSelect value={rangeMs} onChange={onRangeChange} />
+          <MantineTooltip label="刷新">
+            <ActionIcon
+              aria-label={refreshLabel}
+              color="gray"
+              loading={loading}
+              size={30}
+              variant="subtle"
+              onClick={onRefresh}
+            >
+              <RefreshCw size={14} />
+            </ActionIcon>
+          </MantineTooltip>
         </div>
       </div>
       {loading ? (
@@ -336,7 +320,10 @@ function ChartPanel({
           {error}
         </p>
       ) : hasData ? (
-        <div className="chart-frame h-[220px] px-2 pb-3">{children}</div>
+        <>
+          <div className="chart-frame h-[220px] px-2 pb-3">{children}</div>
+          <ChartStamps values={values} />
+        </>
       ) : (
         <p className="chart-empty">
           <ChartLine size={15} />
@@ -370,7 +357,9 @@ const QualityChartCard = React.memo(function QualityChartCard({
   tunnelId,
   onRefresh,
 }: QualityChartCardProps) {
-  const palette = useChartPalette();
+  const latest = data[data.length - 1];
+  const formatLatency = (value?: number | null) =>
+    value == null ? "—" : `${value.toFixed(1)} ms`;
 
   return (
     <ChartPanel
@@ -378,29 +367,31 @@ const QualityChartCard = React.memo(function QualityChartCard({
       emptyText="所选时间范围内还没有质量记录"
       error={error}
       hasData={data.length > 0}
-      legend={[
-        { name: "入口→出口", color: palette.teal },
-        { name: "出口→测试目标", color: palette.blue },
-      ]}
       loading={loading}
       rangeMs={rangeMs}
       refreshLabel="刷新质量趋势"
       title="质量趋势"
+      values={[
+        {
+          label: "入口→出口",
+          value: formatLatency(latest?.entryToExit),
+          stroke: chartStrokes.primary,
+        },
+        {
+          label: "出口→测试目标",
+          value: formatLatency(latest?.exitToBing),
+          stroke: chartStrokes.comparison,
+        },
+      ]}
       onRangeChange={onRangeChange}
       onRefresh={() => onRefresh(tunnelId)}
     >
       <ResponsiveContainer height="100%" width="100%">
         <LineChart
           data={data}
-          margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
+          margin={{ top: 16, right: 26, left: 0, bottom: 0 }}
         >
-          <CartesianGrid {...chartGridProps} />
-          <XAxis
-            {...chartAxisProps}
-            dataKey="time"
-            interval="preserveStartEnd"
-            minTickGap={32}
-          />
+          <XAxis {...chartTimeAxisProps} />
           <YAxis
             {...chartAxisProps}
             tickFormatter={(v: any) => `${Number(v).toFixed(0)}ms`}
@@ -427,15 +418,16 @@ const QualityChartCard = React.memo(function QualityChartCard({
             connectNulls
             dataKey="entryToExit"
             name="entryToExit"
-            stroke={palette.teal}
+            stroke={chartStrokes.primary}
           />
           <Line
             {...chartLineProps}
             connectNulls
             dataKey="exitToBing"
             name="exitToBing"
-            stroke={palette.blue}
+            stroke={chartStrokes.comparison}
           />
+          <ChartNowMarker time={latest?.time} value={latest?.entryToExit} />
         </LineChart>
       </ResponsiveContainer>
     </ChartPanel>
@@ -466,7 +458,7 @@ const TrafficChartCard = React.memo(function TrafficChartCard({
   tunnelId,
   onRefresh,
 }: TrafficChartCardProps) {
-  const palette = useChartPalette();
+  const latest = data[data.length - 1];
   const yFormatter = (value: unknown) => {
     const n = Number(value);
 
@@ -479,43 +471,46 @@ const TrafficChartCard = React.memo(function TrafficChartCard({
       emptyText="所选时间范围内还没有流量记录"
       error={error}
       hasData={data.length > 0}
-      legend={[
-        { name: "入站流量", color: palette.teal },
-        { name: "出站流量", color: palette.red },
-      ]}
       loading={loading}
       rangeMs={rangeMs}
       refreshLabel="刷新流量趋势"
       title="流量趋势"
+      values={[
+        {
+          label: "入站流量",
+          value: yFormatter(latest?.bytesIn),
+          stroke: chartStrokes.primary,
+        },
+        {
+          label: "出站流量",
+          value: yFormatter(latest?.bytesOut),
+          stroke: chartStrokes.comparison,
+        },
+      ]}
       onRangeChange={onRangeChange}
       onRefresh={() => onRefresh(tunnelId)}
     >
       <ResponsiveContainer height="100%" width="100%">
         <LineChart
           data={data}
-          margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
+          margin={{ top: 16, right: 26, left: 0, bottom: 0 }}
         >
-          <CartesianGrid {...chartGridProps} />
-          <XAxis
-            {...chartAxisProps}
-            dataKey="time"
-            interval="preserveStartEnd"
-            minTickGap={32}
-          />
+          <XAxis {...chartTimeAxisProps} />
           <YAxis {...chartAxisProps} tickFormatter={yFormatter} width={64} />
           <Tooltip {...chartTooltipProps} formatter={yFormatter} />
           <Line
             {...chartLineProps}
             dataKey="bytesIn"
             name="入站流量"
-            stroke={palette.teal}
+            stroke={chartStrokes.primary}
           />
           <Line
             {...chartLineProps}
             dataKey="bytesOut"
             name="出站流量"
-            stroke={palette.red}
+            stroke={chartStrokes.comparison}
           />
+          <ChartNowMarker time={latest?.time} value={latest?.bytesIn} />
         </LineChart>
       </ResponsiveContainer>
     </ChartPanel>

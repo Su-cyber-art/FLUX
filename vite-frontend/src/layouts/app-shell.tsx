@@ -1,12 +1,10 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState, type CSSProperties } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ActionIcon,
   Alert,
-  AppShell,
   Avatar,
   Box,
-  Burger,
   Button,
   Group,
   Kbd,
@@ -23,6 +21,7 @@ import {
 import { useDisclosure, useHotkeys } from "@mantine/hooks";
 import {
   ChevronRight,
+  Ellipsis,
   LogOut,
   Moon,
   PanelLeftClose,
@@ -42,7 +41,6 @@ import { BrandLogo } from "@/components/brand-logo";
 import { PageLoadingState } from "@/components/page-state";
 import { PageErrorBoundary } from "@/components/page-error-boundary";
 import { VersionFooter } from "@/components/version-footer";
-import { IconTile } from "@/components/ui/icon-tile";
 import {
   Modal,
   ModalBody,
@@ -52,7 +50,7 @@ import {
 import { getMonitorAccess } from "@/api";
 import { safeLogout } from "@/utils/logout";
 
-const greeting = () => {
+function greeting() {
   const hour = new Date().getHours();
 
   if (hour < 6) return "夜深了";
@@ -61,7 +59,7 @@ const greeting = () => {
   if (hour < 18) return "下午好";
 
   return "晚上好";
-};
+}
 
 export default function ApplicationLayout() {
   const session = useSession();
@@ -70,7 +68,7 @@ export default function ApplicationLayout() {
   const navigate = useNavigate();
   const isMobile = useH5Mode();
   const { effectiveMode, setMode } = useThemeContext();
-  const [mobileOpened, { toggle: toggleMobile, close: closeMobile }] =
+  const [mobileOpened, { open: openMobile, close: closeMobile }] =
     useDisclosure();
   const [searchOpened, { open: openSearch, close: closeSearch }] =
     useDisclosure();
@@ -82,13 +80,18 @@ export default function ApplicationLayout() {
   const [monitorAllowed, setMonitorAllowed] = useState<boolean | null>(
     session.isAdmin ? true : null,
   );
-  const mainRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLElement>(null);
   const current =
     navigation.find((item) => item.path === location.pathname) ?? navigation[0];
   const available = navigation.filter(
     (item) => !item.adminOnly || session.isAdmin,
   );
+  const isDashboard = current.path === "/dashboard";
+  const mobileTabs = available.filter((item) => item.mobileLabel);
+  const activeTab = mobileTabs.findIndex((item) => item.path === current.path);
+  const tabIndex =
+    mobileOpened || activeTab < 0 ? mobileTabs.length : activeTab;
+  const isNavDisabled = (path: string) =>
+    path === "/monitor" && monitorAllowed !== true;
   const matches = available.filter(
     (item) =>
       (item.title + item.description).includes(search.trim()) &&
@@ -110,7 +113,6 @@ export default function ApplicationLayout() {
     setSearch("");
     setSelected(0);
     window.scrollTo(0, 0);
-    mainRef.current?.scrollTo(0, 0);
   }, [location.pathname]);
   useEffect(() => {
     if (session.isAdmin) {
@@ -161,8 +163,8 @@ export default function ApplicationLayout() {
     <Tooltip label={themeLabel} position="bottom">
       <ActionIcon
         aria-label={themeLabel}
-        color="gray"
-        variant="subtle"
+        className="app-toolbar-circle"
+        variant="default"
         onClick={(event) =>
           setMode(effectiveMode === "dark" ? "light" : "dark", {
             x: event.clientX,
@@ -170,11 +172,10 @@ export default function ApplicationLayout() {
           })
         }
       >
-        {effectiveMode === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+        {effectiveMode === "dark" ? <Sun size={20} /> : <Moon size={20} />}
       </ActionIcon>
     </Tooltip>
   );
-  // Desktop keeps the account in the sidebar; phones keep it in the top bar.
   const userMenu = (
     <Menu
       withinPortal
@@ -184,13 +185,13 @@ export default function ApplicationLayout() {
       zIndex={450}
     >
       <Menu.Target>
-        <UnstyledButton aria-label="账号菜单" className="app-user-menu">
-          <Avatar color="initials" name={userName} radius="xl" size={26} />
+        <UnstyledButton aria-label="账号菜单" className="app-toolbar-circle">
+          <UserRound aria-hidden size={20} />
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
         <div className="flex items-center gap-2.5 px-3 pb-2.5 pt-2">
-          <Avatar color="initials" name={userName} radius="xl" size={32} />
+          <Avatar color="gray" name={userName} radius="xl" size={32} />
           <div className="min-w-0">
             <Text truncate fw={600} size="sm">
               {userName}
@@ -241,171 +242,147 @@ export default function ApplicationLayout() {
     </Tooltip>
   );
 
-  const breadcrumb = (
-    <nav aria-label="当前位置" className="app-breadcrumb">
-      <span className="app-breadcrumb-group">{current.group}</span>
-      <ChevronRight aria-hidden size={14} />
-      <span className="app-breadcrumb-current">{current.title}</span>
-    </nav>
+  const brand = (
+    <Link
+      aria-label={`${config.name} 首页`}
+      className="app-brand"
+      to="/dashboard"
+    >
+      <BrandLogo size={compact ? 22 : 19} />
+      {!compact && (
+        <Text truncate className="app-brand-name">
+          {config.name}
+        </Text>
+      )}
+    </Link>
+  );
+
+  const renderNavigation = (condensed: boolean) =>
+    Array.from(new Set(available.map((item) => item.group))).map((group) => (
+      <Box key={group} className="app-nav-group">
+        {!condensed && <Text className="app-nav-heading">{group}</Text>}
+        <Stack className="app-nav-links" gap={0}>
+          {available
+            .filter((item) => item.group === group)
+            .map((item) => {
+              const disabled = isNavDisabled(item.path);
+              const active = location.pathname === item.path;
+              const Icon = item.icon;
+
+              return (
+                <Tooltip
+                  key={item.path}
+                  disabled={!condensed}
+                  label={disabled ? "暂无监控权限" : item.title}
+                  position="right"
+                >
+                  <NavLink
+                    active={active}
+                    aria-current={active ? "page" : undefined}
+                    aria-label={item.title}
+                    className="app-nav-item"
+                    component={Link}
+                    disabled={disabled}
+                    label={condensed ? null : item.title}
+                    leftSection={<Icon aria-hidden size={18} />}
+                    rightSection={
+                      isMobile ? <ChevronRight aria-hidden size={14} /> : null
+                    }
+                    to={item.path}
+                    onClick={(event) => {
+                      if (disabled) event.preventDefault();
+                      else closeMobile();
+                    }}
+                  />
+                </Tooltip>
+              );
+            })}
+        </Stack>
+      </Box>
+    ));
+
+  const version = (
+    <VersionFooter
+      containerClassName="app-version"
+      poweredClassName="app-version-powered"
+      version={config.version}
+      versionClassName="app-version-number"
+    />
+  );
+
+  const mobileSearch = (className: string) => (
+    <ActionIcon
+      aria-label="搜索页面"
+      className={className}
+      variant="default"
+      onClick={openSearch}
+    >
+      <Search aria-hidden size={22} />
+    </ActionIcon>
   );
 
   return (
-    <AppShell
+    <Box
       className="app-shell"
       data-compact={compact || undefined}
+      data-hero={isDashboard || undefined}
       data-mobile={isMobile || undefined}
-      header={{
-        height: isMobile
-          ? "calc(52px + env(safe-area-inset-top, 0px))"
-          : "var(--header-height)",
-      }}
-      navbar={{
-        width: compact ? 64 : 232,
-        breakpoint: isMobile ? 100000 : "sm",
-        collapsed: { mobile: !mobileOpened },
-      }}
-      padding={0}
-      transitionDuration={220}
-      transitionTimingFunction="cubic-bezier(0.22, 1, 0.36, 1)"
     >
-      <AppShell.Header className="app-header">
-        <div className="app-header-inner">
-          <Group className="min-w-0" gap="sm" wrap="nowrap">
-            {isMobile ? (
-              <>
-                <Burger
-                  aria-label="切换导航菜单"
-                  opened={mobileOpened}
-                  size="sm"
-                  onClick={toggleMobile}
-                />
-                <Text truncate fw={600} size="sm">
-                  {current.title}
-                </Text>
-              </>
-            ) : (
-              breadcrumb
-            )}
-          </Group>
-          <Group gap={6} wrap="nowrap">
-            {isMobile ? (
-              <ActionIcon
-                aria-label="搜索页面"
-                color="gray"
-                variant="subtle"
-                onClick={openSearch}
-              >
-                <Search size={17} />
-              </ActionIcon>
-            ) : (
-              <UnstyledButton className="app-quick-search" onClick={openSearch}>
-                <Search size={14} />
-                <span>搜索页面…</span>
-                <Kbd size="xs">⌘K</Kbd>
-              </UnstyledButton>
-            )}
-            {themeToggle}
-            {userMenu}
-          </Group>
-        </div>
-      </AppShell.Header>
-      {isMobile && mobileOpened && (
-        <button
-          aria-label="关闭导航菜单"
-          className="app-nav-overlay"
-          onClick={closeMobile}
-        />
+      {!isMobile && (
+        <aside className="app-navbar">
+          <div className="app-brand-row">{brand}</div>
+          <ScrollArea className="app-nav-scroll" type="auto">
+            <nav aria-label="主导航">{renderNavigation(compact)}</nav>
+          </ScrollArea>
+          <div className="app-sidebar-footer">
+            {!compact && version}
+            {sidebarToggle}
+          </div>
+        </aside>
       )}
-      <AppShell.Navbar className="app-navbar">
-        <div className="app-brand-row">
-          <Link
-            aria-label={`${config.name} 首页`}
-            className="app-brand"
-            to="/dashboard"
-          >
-            <span className="app-brand-mark">
-              <BrandLogo size={16} />
-            </span>
-            {!compact && (
-              <Text truncate className="app-brand-name">
-                {config.name}
-              </Text>
+      <main className="app-main">
+        <header className="app-header">
+          <div className="app-header-inner">
+            {isMobile ? (
+              <div className="app-context-pill">{brand}</div>
+            ) : (
+              <nav aria-label="当前位置" className="app-breadcrumb">
+                <span>{current.group}</span>
+                <ChevronRight aria-hidden size={13} />
+                <span>{current.title}</span>
+              </nav>
             )}
-          </Link>
-        </div>
-        <AppShell.Section
-          grow
-          className="app-nav-scroll"
-          component={ScrollArea}
-          type="never"
-        >
-          {Array.from(new Set(available.map((item) => item.group))).map(
-            (group) => (
-              <Box key={group} className="app-nav-group">
-                {!compact && <Text className="app-nav-heading">{group}</Text>}
-                <Stack gap={1}>
-                  {available
-                    .filter((item) => item.group === group)
-                    .map((item) => {
-                      const disabled =
-                        item.path === "/monitor" && monitorAllowed !== true;
-                      const Icon = item.icon;
-
-                      return (
-                        <Tooltip
-                          key={item.path}
-                          disabled={!compact}
-                          label={disabled ? "暂无监控权限" : item.title}
-                          position="right"
-                        >
-                          <NavLink
-                            active={location.pathname === item.path}
-                            aria-label={item.title}
-                            className="app-nav-item"
-                            component={Link}
-                            disabled={disabled}
-                            label={compact ? null : item.title}
-                            leftSection={<Icon size={16} strokeWidth={1.75} />}
-                            to={item.path}
-                            onClick={(event) => {
-                              if (disabled) event.preventDefault();
-                              else closeMobile();
-                            }}
-                          />
-                        </Tooltip>
-                      );
-                    })}
-                </Stack>
-              </Box>
-            ),
-          )}
-        </AppShell.Section>
-        <AppShell.Section className="app-sidebar-footer">
-          {!compact && (
-            <VersionFooter
-              containerClassName="app-version"
-              poweredClassName="app-version-powered"
-              version={config.version}
-              versionClassName="app-version-number"
-            />
-          )}
-          {!isMobile && sidebarToggle}
-        </AppShell.Section>
-      </AppShell.Navbar>
-      <AppShell.Main className="app-main">
-        <div ref={mainRef} data-scroll-container className="app-content">
-          <header
-            key={`heading:${location.pathname}`}
-            ref={headingRef}
-            className="app-page-heading"
-          >
-            <Title order={1}>
-              {current.path === "/dashboard"
-                ? `${greeting()}，${session.name || "用户"}`
-                : current.heading}
+            <Group className="app-header-actions" gap={8} wrap="nowrap">
+              {isMobile ? (
+                mobileSearch("app-toolbar-circle app-mobile-header-search")
+              ) : (
+                <UnstyledButton
+                  className="app-quick-search"
+                  onClick={openSearch}
+                >
+                  <Search aria-hidden size={17} />
+                  <span>搜索页面…</span>
+                  <Kbd size="xs">⌘K</Kbd>
+                </UnstyledButton>
+              )}
+              {themeToggle}
+              {userMenu}
+            </Group>
+          </div>
+        </header>
+        <div className="app-content">
+          {isDashboard ? (
+            <Title className="sr-only" order={1}>
+              {current.title}
             </Title>
-            <Text className="app-page-description">{current.description}</Text>
-          </header>
+          ) : (
+            <header
+              key={`heading:${current.path}`}
+              className="app-page-heading"
+            >
+              <Title order={1}>{current.title}</Title>
+            </header>
+          )}
           {denied ? (
             <Alert color="orange" title="暂无访问权限">
               请联系管理员授权。
@@ -422,6 +399,11 @@ export default function ApplicationLayout() {
           ) : (
             <PageErrorBoundary key={`route:${location.pathname}`}>
               <div className="app-route">
+                {isDashboard && (
+                  <p className="app-dashboard-greeting">
+                    {greeting()}，{userName}
+                  </p>
+                )}
                 <Suspense
                   fallback={<PageLoadingState message="正在加载页面…" />}
                 >
@@ -431,7 +413,64 @@ export default function ApplicationLayout() {
             </PageErrorBoundary>
           )}
         </div>
-      </AppShell.Main>
+      </main>
+      {isMobile && (
+        <>
+          <div className="app-mobile-dock">
+            <nav
+              aria-label="主导航"
+              className="app-mobile-tabs"
+              style={{ "--active-tab": tabIndex } as CSSProperties}
+            >
+              {mobileTabs.map((item) => {
+                const active = item.path === current.path;
+                const Icon = item.icon;
+                const disabled = isNavDisabled(item.path);
+
+                return (
+                  <UnstyledButton
+                    key={item.path}
+                    aria-current={active ? "page" : undefined}
+                    aria-disabled={disabled || undefined}
+                    aria-label={item.title}
+                    className="app-mobile-tab"
+                    component={Link}
+                    data-active={(active && !mobileOpened) || undefined}
+                    tabIndex={disabled ? -1 : undefined}
+                    to={item.path}
+                    onClick={(event) => {
+                      if (disabled) event.preventDefault();
+                    }}
+                  >
+                    <Icon aria-hidden size={24} />
+                    <span>{item.mobileLabel}</span>
+                  </UnstyledButton>
+                );
+              })}
+              <UnstyledButton
+                aria-expanded={mobileOpened}
+                aria-haspopup="dialog"
+                className="app-mobile-tab"
+                data-active={tabIndex === mobileTabs.length || undefined}
+                onClick={openMobile}
+              >
+                <Ellipsis aria-hidden size={24} />
+                <span>更多</span>
+              </UnstyledButton>
+            </nav>
+            {mobileSearch("app-toolbar-circle app-mobile-search")}
+          </div>
+          <Modal opened={mobileOpened} onClose={closeMobile}>
+            <ModalContent>
+              <ModalHeader>全部页面</ModalHeader>
+              <ModalBody className="app-mobile-menu">
+                <nav aria-label="全部页面">{renderNavigation(false)}</nav>
+                {version}
+              </ModalBody>
+            </ModalContent>
+          </Modal>
+        </>
+      )}
       <Modal opened={searchOpened} size="md" onClose={closeSearch}>
         <ModalContent>
           <ModalHeader>快速访问</ModalHeader>
@@ -439,6 +478,7 @@ export default function ApplicationLayout() {
             <TextInput
               data-autofocus
               aria-label="搜索页面名称"
+              className="native-search"
               leftSection={<Search size={16} />}
               placeholder="搜索页面名称或功能…"
               value={search}
@@ -473,12 +513,7 @@ export default function ApplicationLayout() {
                   onClick={() => openMatch(index)}
                   onMouseEnter={() => setSelected(index)}
                 >
-                  <IconTile
-                    size="sm"
-                    tone={index === selected ? "primary" : "default"}
-                  >
-                    <item.icon size={15} />
-                  </IconTile>
+                  <item.icon aria-hidden size={18} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">
                       {item.title}
@@ -499,6 +534,6 @@ export default function ApplicationLayout() {
           </ModalBody>
         </ModalContent>
       </Modal>
-    </AppShell>
+    </Box>
   );
 }

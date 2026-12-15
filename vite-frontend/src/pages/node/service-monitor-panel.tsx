@@ -20,7 +20,6 @@ import {
   Trash2,
 } from "lucide-react";
 import {
-  CartesianGrid,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -35,10 +34,11 @@ import {
 } from "@/api/types";
 import {
   chartAxisProps,
-  chartGridProps,
+  chartTimeAxisProps,
+  chartStrokes,
+  ChartNowMarker,
   chartLineProps,
   chartTooltipProps,
-  type ChartSeriesColor,
 } from "@/components/chart-theme";
 import { Card } from "@/components/ui/card";
 
@@ -69,7 +69,6 @@ interface ServiceMonitorPanelProps {
     latency: number | null;
     success: number;
   }[];
-  palette: Record<ChartSeriesColor, string>;
 }
 
 export function ServiceMonitorPanel({
@@ -90,8 +89,9 @@ export function ServiceMonitorPanel({
   openResultsModal,
   handleDeleteMonitor,
   activeLatencyData,
-  palette,
 }: ServiceMonitorPanelProps) {
+  const latest = activeLatencyData[activeLatencyData.length - 1];
+
   return (
     <Card className="dash-panel">
       <div data-flush className="dash-panel-head flex-wrap">
@@ -288,15 +288,9 @@ export function ServiceMonitorPanel({
                 <ResponsiveContainer height="100%" width="100%">
                   <LineChart
                     data={activeLatencyData}
-                    margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
+                    margin={{ top: 16, right: 26, left: 0, bottom: 0 }}
                   >
-                    <CartesianGrid {...chartGridProps} />
-                    <XAxis
-                      {...chartAxisProps}
-                      dataKey="time"
-                      interval="preserveStartEnd"
-                      minTickGap={32}
-                    />
+                    <XAxis {...chartTimeAxisProps} />
                     <YAxis
                       {...chartAxisProps}
                       tickFormatter={(v: number) => `${Math.round(v)}ms`}
@@ -314,7 +308,11 @@ export function ServiceMonitorPanel({
                       connectNulls={false}
                       dataKey="latency"
                       name="延迟"
-                      stroke={palette.teal}
+                      stroke={chartStrokes.primary}
+                    />
+                    <ChartNowMarker
+                      time={latest?.time}
+                      value={latest?.latency}
                     />
                   </LineChart>
                 </ResponsiveContainer>

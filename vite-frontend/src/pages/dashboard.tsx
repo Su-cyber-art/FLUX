@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Skeleton, Button, ActionIcon } from "@mantine/core";
-import { ArrowDownUp, ArrowLeftRight, CalendarClock, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 
 import toast from "@/lib/notifications";
 import { AnimatedPage } from "@/components/animated-page";
@@ -38,11 +38,10 @@ import {
 
 function DashboardSkeleton() {
   return (
-    <div aria-busy="true" className="flex flex-col gap-5" role="status">
+    <div aria-busy="true" className="dashboard-page mt-4" role="status">
       <span className="sr-only">正在加载数据…</span>
-      <Skeleton h={118} radius="md" />
-      <Skeleton h={300} radius="md" />
-      <Skeleton h={200} radius="md" />
+      <Skeleton h={182} radius="xl" />
+      <Skeleton h={320} radius="xl" />
     </div>
   );
 }
@@ -145,98 +144,99 @@ export default function DashboardPage() {
   const resetText = formatResetTime(userInfo.flowResetTime);
   const accountExpiry = getExpiryStatus(userInfo.expTime);
   const showReminders = isAdmin && nodeExpiryReminders.length > 0;
+  const [trafficAmount, trafficUnit] = formatTraffic(usedFlow).split(" ");
+  const resetNote =
+    resetText === "不重置" || !resetText
+      ? "流量不自动重置"
+      : `每月 ${userInfo.flowResetTime} 日重置 · ${resetText}`;
 
   return (
-    <AnimatedPage className="flex flex-col gap-5">
-      {announcement && <AnnouncementBanner announcement={announcement} />}
-      {announcement && (
-        <AnnouncementModal
-          announcement={announcement}
-          opened={isAnnouncementModalOpen}
-          onClose={() => setIsAnnouncementModalOpen(false)}
-          onDontShowAgain={dismissAnnouncementModal}
-        />
-      )}
-
-      <KpiStrip columns={3} label="账户概览">
-        <KpiCell
-          aside={
-            !flowUnlimited && <UsagePercent digits={1} percent={flowPercent} />
-          }
-          caption={
-            <span>
-              {resetText === "不重置" || !resetText
-                ? "流量不自动重置"
-                : `每月 ${userInfo.flowResetTime} 日重置 · ${resetText}`}
-            </span>
-          }
-          icon={<ArrowDownUp />}
-          label="流量用量"
-          meter={
-            <UsageBar
-              label="流量用量"
-              percent={flowPercent}
-              unlimited={flowUnlimited}
-            />
-          }
-          unit={`/ ${formatFlowLimit(userInfo.flow, userInfo.flowMiB)}`}
-          value={formatTraffic(usedFlow)}
-        />
-        <KpiCell
-          aside={
-            !forwardUnlimited && (
-              <UsagePercent digits={0} percent={forwardPercent} />
-            )
-          }
-          caption={
-            <span>
-              {forwardList.length > 0
-                ? `分布在 ${tunnelCount} 条隧道`
-                : "还没有转发规则"}
-            </span>
-          }
-          icon={<ArrowLeftRight />}
-          label="转发规则"
-          meter={
-            <UsageBar
-              label="转发规则"
-              percent={forwardPercent}
-              unlimited={forwardUnlimited}
-            />
-          }
-          unit={`/ ${formatCount(userInfo.num)}`}
-          value={forwardList.length}
-        />
-        <KpiCell
-          caption={
-            <>
-              <span className="status-dot" data-tone={accountExpiry.tone}>
-                {accountExpiry.text}
-              </span>
-              <span className="text-default-400">·</span>
-              <span>{isAdmin ? "管理员账户" : "成员账户"}</span>
-            </>
-          }
-          icon={<CalendarClock />}
-          label="账户有效期"
-          meter={<div aria-hidden className="h-1" />}
-          value={formatExpiryDate(userInfo.expTime)}
-        />
-      </KpiStrip>
-
-      <div
-        className={cn(
-          "grid gap-5",
-          showReminders && "xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]",
+    <AnimatedPage className="dashboard-page">
+      <section aria-label="流量用量" className="dash-hero">
+        <p className="dash-hero-label">本周期已用流量</p>
+        <p
+          className="dash-hero-figure"
+          data-long={trafficAmount.length > 5 || undefined}
+        >
+          <span>{trafficAmount}</span>
+          <span className="dash-hero-unit">{trafficUnit}</span>
+        </p>
+        <p className="dash-hero-statement">
+          {flowUnlimited
+            ? "流量配额无限制"
+            : `已使用 ${flowPercent.toFixed(1)}% 的配额`}
+        </p>
+        <p className="dash-hero-note">
+          {!flowUnlimited &&
+            `配额 ${formatFlowLimit(userInfo.flow, userInfo.flowMiB)} · `}
+          {resetNote}
+        </p>
+        {!flowUnlimited && (
+          <div className="dash-hero-meter">
+            <UsageBar label="已用流量占配额比例" percent={flowPercent} />
+          </div>
         )}
-      >
+      </section>
+
+      <div className="dashboard-overview">
         <FlowChartCard
           chartData={flowChartData}
           formatFlow={formatTraffic}
           hasData={statisticsFlows.length > 0}
         />
-        {showReminders && <NodeExpiryPanel reminders={nodeExpiryReminders} />}
+        <KpiStrip className="dashboard-quotas" columns={2} label="账户概览">
+          <KpiCell
+            aside={
+              !forwardUnlimited && (
+                <UsagePercent digits={0} percent={forwardPercent} />
+              )
+            }
+            caption={
+              forwardList.length > 0
+                ? `分布在 ${tunnelCount} 条隧道`
+                : "还没有转发规则"
+            }
+            label="转发规则"
+            meter={
+              <UsageBar
+                label="规则配额用量"
+                percent={forwardPercent}
+                unlimited={forwardUnlimited}
+              />
+            }
+            unit={
+              forwardUnlimited ? "无限制" : `/ ${formatCount(userInfo.num)}`
+            }
+            value={forwardList.length}
+          />
+          <KpiCell
+            caption={
+              <>
+                <span className="status-dot" data-tone={accountExpiry.tone}>
+                  {accountExpiry.text}
+                </span>
+                <span>{isAdmin ? "管理员账户" : "成员账户"}</span>
+              </>
+            }
+            className="dash-expiry-tile"
+            label="账户有效期"
+            value={formatExpiryDate(userInfo.expTime)}
+          />
+        </KpiStrip>
       </div>
+
+      {announcement && (
+        <>
+          <AnnouncementBanner announcement={announcement} />
+          <AnnouncementModal
+            announcement={announcement}
+            opened={isAnnouncementModalOpen}
+            onClose={() => setIsAnnouncementModalOpen(false)}
+            onDontShowAgain={dismissAnnouncementModal}
+          />
+        </>
+      )}
+      {showReminders && <NodeExpiryPanel reminders={nodeExpiryReminders} />}
 
       {!isAdmin && (
         <TunnelAccessList

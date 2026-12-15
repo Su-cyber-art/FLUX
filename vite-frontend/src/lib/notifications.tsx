@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { notifications } from "@mantine/notifications";
 import { Check, Info, TriangleAlert, X } from "lucide-react";
@@ -6,7 +6,6 @@ interface ToastOptions {
   id?: string;
   duration?: number;
   icon?: ReactNode;
-  style?: CSSProperties;
   position?:
     | "top-center"
     | "top-right"
@@ -41,14 +40,7 @@ function show(
         ? false
         : (options.duration ??
           (tone === "error" || tone === "warning" ? 5000 : 3000)),
-    color:
-      tone === "success"
-        ? "teal"
-        : tone === "error"
-          ? "red"
-          : tone === "warning"
-            ? "orange"
-            : "blue",
+    color: tone === "success" ? "teal" : tone === "error" ? "red" : "gray",
     icon: options.icon ?? <Icon size={16} />,
     position: options.position,
     withCloseButton: true,
