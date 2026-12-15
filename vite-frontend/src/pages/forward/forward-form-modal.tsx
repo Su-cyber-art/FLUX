@@ -25,7 +25,7 @@ interface ForwardFormModalProps {
   handleTunnelChange: (tunnelId: string) => void;
   currentTunnelPortRange: { min: number; max: number } | null;
   currentTunnelIpOptions: string[];
-  isCurrentTunnelMultiEntrance: boolean;
+  defaultBindOnly: boolean;
   setInIpTouched: React.Dispatch<React.SetStateAction<boolean>>;
   getAddressCount: (addressString: string) => number;
   isAdmin: boolean;
@@ -47,7 +47,7 @@ export function ForwardFormModal({
   handleTunnelChange,
   currentTunnelPortRange,
   currentTunnelIpOptions,
-  isCurrentTunnelMultiEntrance,
+  defaultBindOnly,
   setInIpTouched,
   getAddressCount,
   isAdmin,
@@ -137,6 +137,7 @@ export function ForwardFormModal({
 
                 <Select
                   searchable
+                  allowDeselect={false}
                   data={[
                     { value: "__default__", label: "默认入口IP" },
                     ...currentTunnelIpOptions.map((ip) => ({
@@ -145,28 +146,17 @@ export function ForwardFormModal({
                     })),
                   ]}
                   description={
-                    isCurrentTunnelMultiEntrance
-                      ? "多入口隧道不支持自定义监听IP，使用各节点默认IP"
-                      : "从入口节点IP中选择，留空使用默认"
+                    defaultBindOnly
+                      ? "此隧道仅支持默认入口IP"
+                      : "选择指定地址或默认入口IP"
                   }
                   disabled={
-                    !form.tunnelId ||
-                    currentTunnelIpOptions.length === 0 ||
-                    isCurrentTunnelMultiEntrance
+                    !form.tunnelId || currentTunnelIpOptions.length === 0
                   }
                   label="监听IP"
-                  placeholder={
-                    isCurrentTunnelMultiEntrance
-                      ? "多入口隧道使用节点默认IP"
-                      : form.tunnelId
-                        ? currentTunnelIpOptions.length > 0
-                          ? "选择入口监听IP"
-                          : "当前隧道入口节点暂无可选IP"
-                        : "请先选择隧道"
-                  }
                   value={form.inIp || "__default__"}
-                  onChange={(value) => {
-                    const selectedKey = value as string;
+                  onChange={(selectedKey) => {
+                    if (!selectedKey) return;
 
                     setInIpTouched(true);
 

@@ -387,35 +387,30 @@ export default function ForwardPage() {
     return map;
   }, [allTunnels, nodes]);
 
-  const currentTunnelIpOptions = useMemo(() => {
-    if (!form.tunnelId) {
-      return [];
-    }
-
-    return tunnelInIpOptionMap.get(form.tunnelId) || [];
-  }, [form.tunnelId, tunnelInIpOptionMap]);
-
-  const isCurrentTunnelMultiEntrance = useMemo(() => {
-    if (!form.tunnelId) {
-      return false;
-    }
-
-    const currentTunnel = allTunnels.find(
-      (tunnel) => tunnel.id === form.tunnelId,
+  const currentTunnel = allTunnels.find(
+    (tunnel) => tunnel.id === form.tunnelId,
+  );
+  const entries = currentTunnel?.inNodeId || [];
+  const defaultBindOnly =
+    entries.length > 1 ||
+    nodes.some(
+      (node) =>
+        node.id === entries[0]?.nodeId && node.forwardMode === "nftables",
     );
+  const currentTunnelIpOptions = useMemo(() => {
+    if (!form.tunnelId) return [];
 
-    return (currentTunnel?.inNodeId?.length || 0) > 1;
-  }, [allTunnels, form.tunnelId]);
+    const options = defaultBindOnly
+      ? []
+      : tunnelInIpOptionMap.get(form.tunnelId) || [];
+
+    // Keep the saved address selectable until the user explicitly clears it.
+    return form.inIp && !options.includes(form.inIp)
+      ? [form.inIp, ...options]
+      : options;
+  }, [defaultBindOnly, form.inIp, form.tunnelId, tunnelInIpOptionMap]);
 
   const currentTunnelPortRange = useMemo(() => {
-    if (!form.tunnelId) {
-      return null;
-    }
-
-    const currentTunnel = allTunnels.find(
-      (tunnel) => tunnel.id === form.tunnelId,
-    );
-
     if (
       currentTunnel?.portRangeMin &&
       currentTunnel?.portRangeMax &&
@@ -429,7 +424,7 @@ export default function ForwardPage() {
     }
 
     return null;
-  }, [allTunnels, form.tunnelId]);
+  }, [currentTunnel]);
   const persistGroupOrderToLocal = (nextOrderMap: ForwardGroupOrderMap) => {
     if (tokenUserId === null) {
       return;
@@ -922,7 +917,7 @@ export default function ForwardPage() {
       name: forward.name,
       tunnelId: forward.tunnelId,
       inPort: forward.inPort,
-      inIp: forward.inIp || "",
+      inIp: forward.bindIp,
       remoteAddr: forward.remoteAddr.split(",").join("\n"),
       interfaceName: forward.interfaceName || "",
       strategy: forward.strategy || "fifo",
@@ -1067,20 +1062,11 @@ export default function ForwardPage() {
 
   // 处理隧道选择变化
   const handleTunnelChange = (tunnelId: string) => {
-    const nextTunnelId = parseInt(tunnelId);
-    const options = tunnelInIpOptionMap.get(nextTunnelId) || [];
-
-    setInIpTouched(false);
-
-    setForm((prev) => {
-      const tunnelChanged = prev.tunnelId !== nextTunnelId;
-
-      return {
-        ...prev,
-        tunnelId: nextTunnelId,
-        inIp: tunnelChanged ? "" : options.includes(prev.inIp) ? prev.inIp : "",
-      };
-    });
+    setForm((prev) => ({
+      ...prev,
+      tunnelId: parseInt(tunnelId),
+      inIp: isEdit ? prev.inIp : "",
+    }));
   };
 
   // 提交表单
@@ -2530,13 +2516,13 @@ export default function ForwardPage() {
         availableSpeedLimits={availableSpeedLimits}
         currentTunnelIpOptions={currentTunnelIpOptions}
         currentTunnelPortRange={currentTunnelPortRange}
+        defaultBindOnly={defaultBindOnly}
         errors={errors}
         form={form}
         getAddressCount={getAddressCount}
         handleSubmit={handleSubmit}
         handleTunnelChange={handleTunnelChange}
         isAdmin={isAdmin}
-        isCurrentTunnelMultiEntrance={isCurrentTunnelMultiEntrance}
         isEdit={isEdit}
         modalOpen={modalOpen}
         selectedIPSpeedId={selectedIPSpeedId}

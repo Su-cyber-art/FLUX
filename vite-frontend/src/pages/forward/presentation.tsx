@@ -33,6 +33,7 @@ export interface Forward {
   tunnelName: string;
   tunnelTrafficRatio?: number;
   inIp: string;
+  bindIp: string;
   inPort: number;
   remoteAddr: string;
   interfaceName?: string;
@@ -71,6 +72,7 @@ export interface Tunnel {
 
 export interface Node {
   id: number;
+  forwardMode?: "agent" | "nftables";
   name?: string;
   serverIp?: string;
   serverIpV4?: string;
@@ -502,6 +504,7 @@ export const mapForwardApiItems = (items: ForwardApiItem[]): Forward[] => {
     tunnelName: forward.tunnelName || "",
     tunnelTrafficRatio: normalizeTunnelTrafficRatio(forward.tunnelTrafficRatio),
     inIp: forward.inIp || "",
+    bindIp: forward.bindIp || "",
     inPort: forward.inPort ?? 0,
     remoteAddr: forward.remoteAddr || "",
     strategy: typeof forward.strategy === "string" ? forward.strategy : "fifo",

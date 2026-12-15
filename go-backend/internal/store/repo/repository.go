@@ -724,7 +724,7 @@ func (r *Repository) GetUserPackageForwards(userID int64) ([]model.UserForwardDe
 
 	items := make([]model.UserForwardDetail, 0, len(rows))
 	for _, row := range rows {
-		inIP, inPort, err := resolveForwardIngress(r.db, row.ID, row.TunnelID)
+		inIP, inPort, _, err := resolveForwardIngress(r.db, row.ID)
 		if err != nil {
 			return nil, err
 		}
@@ -1033,7 +1033,7 @@ func (r *Repository) listForwards(userID *int64) ([]map[string]interface{}, erro
 	items := make([]map[string]interface{}, 0, len(rows))
 	for _, row := range rows {
 		proxyProtocolReceive, proxyProtocolSend := normalizeForwardProxyProtocol(row.ProxyProtocol, row.ProxyProtocolReceive, row.ProxyProtocolSend)
-		inIP, inPort, err := resolveForwardIngress(r.db, row.ID, row.TunnelID)
+		inIP, inPort, bindIP, err := resolveForwardIngress(r.db, row.ID)
 		if err != nil {
 			return nil, err
 		}
@@ -1041,7 +1041,7 @@ func (r *Repository) listForwards(userID *int64) ([]map[string]interface{}, erro
 			"id": row.ID, "userId": row.UserID, "userName": row.UserName,
 			"name": row.Name, "tunnelId": row.TunnelID, "tunnelName": row.TunnelName,
 			"tunnelTrafficRatio": row.TrafficRatio,
-			"inIp":               nullableForwardIngress(inIP), "inPort": nullableInt64(inPort),
+			"inIp":               nullableForwardIngress(inIP), "inPort": nullableInt64(inPort), "bindIp": bindIP,
 			"remoteAddr": row.RemoteAddr, "strategy": row.Strategy,
 			"inFlow": row.InFlow, "outFlow": row.OutFlow,
 			"createdTime": row.CreatedTime, "status": row.Status, "inx": int64(row.Inx),
@@ -3580,10 +3580,9 @@ func quoteSQLLiteral(value string) string {
 
 // ─── Helper Functions ────────────────────────────────────────────────
 
-func resolveForwardIngress(db *gorm.DB, forwardID int64, tunnelID int64) (string, sql.NullInt64, error) {
-	var tunnelInIP sql.NullString
-	db.Model(&model.Tunnel{}).Select("in_ip").Where("id = ?", tunnelID).Limit(1).Scan(&tunnelInIP)
-
+// The displayed ingress includes ports and may use the node's advertised IP.
+// The editor needs the stored single-entry binding separately, including an explicit empty string for default.
+func resolveForwardIngress(db *gorm.DB, forwardID int64) (string, sql.NullInt64, string, error) {
 	type fpRow struct {
 		Port     sql.NullInt64
 		ServerIP sql.NullString
@@ -3597,7 +3596,7 @@ func resolveForwardIngress(db *gorm.DB, forwardID int64, tunnelID int64) (string
 		Order("forward_port.id ASC").
 		Find(&fpRows).Error
 	if err != nil {
-		return "", sql.NullInt64{}, err
+		return "", sql.NullInt64{}, "", err
 	}
 
 	ports := make([]int64, 0)
@@ -3631,12 +3630,16 @@ func resolveForwardIngress(db *gorm.DB, forwardID int64, tunnelID int64) (string
 	}
 
 	if len(ports) == 0 {
-		return "", sql.NullInt64{}, nil
+		return "", sql.NullInt64{}, "", nil
 	}
 
 	inPort := sql.NullInt64{Int64: ports[0], Valid: true}
 
-	return strings.Join(entries, ","), inPort, nil
+	var bindIP string
+	if len(fpRows) == 1 {
+		bindIP = strings.TrimSpace(fpRows[0].InIP.String)
+	}
+	return strings.Join(entries, ","), inPort, bindIP, nil
 }
 
 func formatForwardIngressAddress(host string, port int64) string {

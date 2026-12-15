@@ -73,13 +73,14 @@ type tunnelBatchDeleteWithForwardsResult struct {
 }
 
 type tunnelForwardMigrationPlan struct {
-	forward        *forwardRecord
-	oldPorts       []forwardPortRecord
-	targetTunnelID int64
-	targetPort     int
-	keptNodeIDs    []int64
-	removedNodeIDs []int64
-	portAdjusted   bool
+	forward          *forwardRecord
+	oldPorts         []forwardPortRecord
+	targetTunnelID   int64
+	targetEntryNodes []int64
+	targetPort       int
+	keptNodeIDs      []int64
+	removedNodeIDs   []int64
+	portAdjusted     bool
 }
 
 func (h *Handler) tunnelDeletePreview(w http.ResponseWriter, r *http.Request) {
@@ -437,9 +438,8 @@ func (h *Handler) processTunnelDeleteReplaceAction(tunnelID, targetTunnelID int6
 		if errors.As(err, &pending) {
 			warnings = append(warnings, err.Error())
 		} else {
-			h.rollbackTunnelForwardMigrationPlans(plans)
-			_ = h.redeployTunnelAndForwardsLocked(tunnelID)
-			return tunnelDeleteWithForwardsResult{}, nil, err
+			rollbackErr := h.rollbackTunnelForwardMigrationPlans(plans)
+			return tunnelDeleteWithForwardsResult{}, nil, errors.Join(err, rollbackErr, h.redeployTunnelAndForwardsLocked(tunnelID))
 		}
 	}
 
@@ -503,21 +503,13 @@ func (h *Handler) planSingleTunnelDeleteForwardMigration(forward *forwardRecord,
 		return tunnelForwardMigrationPlan{}, errors.New("转发入口端口无效，请先修复该规则")
 	}
 
-	hasCustomInIP := false
-	for _, oldPort := range oldPorts {
-		if strings.TrimSpace(oldPort.InIP) != "" {
-			hasCustomInIP = true
-			break
-		}
-	}
-	if hasCustomInIP && len(targetEntryNodes) > 1 {
-		return tunnelForwardMigrationPlan{}, errors.New("多入口隧道的转发不支持保留自定义监听IP，请先手动调整该规则")
-	}
-
 	for _, nodeID := range targetEntryNodes {
 		node, nodeErr := h.getNodeRecord(nodeID)
 		if nodeErr != nil {
 			return tunnelForwardMigrationPlan{}, nodeErr
+		}
+		if _, err := forwardBindIP(nil, oldPorts, targetEntryNodes, isNftablesForwardMode(node.ForwardMode)); err != nil {
+			return tunnelForwardMigrationPlan{}, err
 		}
 		if err := validateRemoteNodePort(node, targetPort); err != nil {
 			return tunnelForwardMigrationPlan{}, err
@@ -553,13 +545,14 @@ func (h *Handler) planSingleTunnelDeleteForwardMigration(forward *forwardRecord,
 	}
 
 	return tunnelForwardMigrationPlan{
-		forward:        forward,
-		oldPorts:       oldPorts,
-		targetTunnelID: targetTunnelID,
-		targetPort:     targetPort,
-		keptNodeIDs:    keptNodeIDs,
-		removedNodeIDs: removedNodeIDs,
-		portAdjusted:   previousPort > 0 && previousPort != targetPort,
+		forward:          forward,
+		oldPorts:         oldPorts,
+		targetTunnelID:   targetTunnelID,
+		targetEntryNodes: targetEntryNodes,
+		targetPort:       targetPort,
+		keptNodeIDs:      keptNodeIDs,
+		removedNodeIDs:   removedNodeIDs,
+		portAdjusted:     previousPort > 0 && previousPort != targetPort,
 	}, nil
 }
 
@@ -570,7 +563,7 @@ func (h *Handler) executeTunnelDeleteForwardMigrations(plans []tunnelForwardMigr
 	for _, plan := range plans {
 		migrationWarnings, err := h.applyTunnelDeleteForwardMigration(plan)
 		if err != nil {
-			h.rollbackTunnelForwardMigrationPlans(completed)
+			err = errors.Join(err, h.rollbackTunnelForwardMigrationPlans(completed))
 			return warnings, err, batchFailureDetail{ID: plan.forward.ID, Name: plan.forward.Name, Reason: normalizeBatchFailureReason(errString(err))}
 		}
 		warnings = append(warnings, migrationWarnings...)
@@ -585,18 +578,13 @@ func (h *Handler) applyTunnelDeleteForwardMigration(plan tunnelForwardMigrationP
 		return nil, errors.New("转发不存在")
 	}
 
-	if err := h.repo.UpdateForwardTunnel(plan.forward.ID, plan.targetTunnelID, time.Now().UnixMilli()); err != nil {
-		return nil, err
-	}
-	if err := h.replaceForwardPorts(plan.forward.ID, plan.targetTunnelID, plan.targetPort, ""); err != nil {
-		h.rollbackForwardMutation(plan.forward, plan.oldPorts)
+	if err := h.moveForwardToTunnel(plan.forward.ID, plan.targetTunnelID, plan.targetEntryNodes, plan.targetPort, savedForwardBindIP(plan.oldPorts)); err != nil {
 		return nil, err
 	}
 
 	updatedForward, err := h.getForwardRecord(plan.forward.ID)
 	if err != nil {
-		h.rollbackForwardMutation(plan.forward, plan.oldPorts)
-		return nil, err
+		return nil, errors.Join(err, h.rollbackForwardMutation(plan.forward, plan.oldPorts))
 	}
 
 	warnings := make([]string, 0)
@@ -615,8 +603,7 @@ func (h *Handler) applyTunnelDeleteForwardMigration(plan tunnelForwardMigrationP
 
 	syncWarnings, err := h.syncForwardServicesWithWarnings(updatedForward, "UpdateService", true)
 	if err != nil {
-		h.rollbackForwardMutation(plan.forward, plan.oldPorts)
-		return nil, err
+		return nil, errors.Join(err, h.rollbackForwardMutation(plan.forward, plan.oldPorts))
 	}
 	warnings = append(warnings, syncWarnings...)
 
@@ -635,11 +622,15 @@ func (h *Handler) applyTunnelDeleteForwardMigration(plan tunnelForwardMigrationP
 	return warnings, nil
 }
 
-func (h *Handler) rollbackTunnelForwardMigrationPlans(plans []tunnelForwardMigrationPlan) {
+func (h *Handler) rollbackTunnelForwardMigrationPlans(plans []tunnelForwardMigrationPlan) error {
+	var failures []error
 	for i := len(plans) - 1; i >= 0; i-- {
 		plan := plans[i]
-		h.rollbackForwardMutation(plan.forward, plan.oldPorts)
+		if err := h.rollbackForwardMutation(plan.forward, plan.oldPorts); err != nil {
+			failures = append(failures, fmt.Errorf("转发 %s: %w", plan.forward.Name, err))
+		}
 	}
+	return errors.Join(failures...)
 }
 
 func (h *Handler) deleteTunnelAndCleanup(tunnelID int64) error {
