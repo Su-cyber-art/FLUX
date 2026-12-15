@@ -1,0 +1,175 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXFileReference section */
+		F10A00000000000000000001 /* FLUX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = FLUX.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10A00000000000000000010 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		F10A00000000000000000002 /* FLUX */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FLUX;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F10A00000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F10A00000000000000000004 = {
+			isa = PBXGroup;
+			children = (
+				F10A00000000000000000002 /* FLUX */,
+				F10A00000000000000000010 /* App.xcconfig */,
+				F10A00000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F10A00000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F10A00000000000000000001 /* FLUX.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F10A00000000000000000006 /* FLUX */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F10A0000000000000000000D /* Build configuration list for PBXNativeTarget "FLUX" */;
+			buildPhases = (
+				F10A00000000000000000007 /* Sources */,
+				F10A00000000000000000003 /* Frameworks */,
+				F10A00000000000000000008 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				F10A00000000000000000002 /* FLUX */,
+			);
+			name = FLUX;
+			packageProductDependencies = ();
+			productName = FLUX;
+			productReference = F10A00000000000000000001 /* FLUX.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F10A00000000000000000009 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2720;
+			};
+			buildConfigurationList = F10A0000000000000000000A /* Build configuration list for PBXProject "FLUX" */;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = ("zh-Hans", Base);
+			mainGroup = F10A00000000000000000004;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F10A00000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F10A00000000000000000006 /* FLUX */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F10A00000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F10A00000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		F10A0000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		F10A0000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		F10A0000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F10A00000000000000000010 /* App.xcconfig */;
+			buildSettings = {};
+			name = Debug;
+		};
+		F10A0000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F10A00000000000000000010 /* App.xcconfig */;
+			buildSettings = {};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F10A0000000000000000000A /* Build configuration list for PBXProject "FLUX" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F10A0000000000000000000B /* Debug */,
+				F10A0000000000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F10A0000000000000000000D /* Build configuration list for PBXNativeTarget "FLUX" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F10A0000000000000000000E /* Debug */,
+				F10A0000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F10A00000000000000000009 /* Project object */;
+}
