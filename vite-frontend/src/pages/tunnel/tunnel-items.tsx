@@ -7,11 +7,13 @@ import {
   ChevronRight,
   Ellipsis,
   GripVertical,
+  Network,
   SquarePen,
   Stethoscope,
   Trash2,
 } from "lucide-react";
 
+import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import {
@@ -333,6 +335,11 @@ export const TunnelCard = ({
       data-disabled={tunnel.status !== 1 || undefined}
     >
       <div className="tunnel-card-head">
+        {!selectMode && (
+          <IconTile size="lg">
+            <Network size={18} />
+          </IconTile>
+        )}
         {selectMode && (
           <Checkbox
             aria-label={`选择 ${tunnel.name}`}

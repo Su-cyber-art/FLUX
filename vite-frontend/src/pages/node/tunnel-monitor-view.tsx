@@ -60,6 +60,7 @@ import {
   chartAxisProps,
   chartTimeAxisProps,
   chartStrokes,
+  chartDash,
   ChartNowMarker,
   ChartStamps,
   chartLineProps,
@@ -426,6 +427,7 @@ const QualityChartCard = React.memo(function QualityChartCard({
             dataKey="exitToBing"
             name="exitToBing"
             stroke={chartStrokes.comparison}
+            strokeDasharray={chartDash(chartStrokes.comparison)}
           />
           <ChartNowMarker time={latest?.time} value={latest?.entryToExit} />
         </LineChart>
@@ -509,6 +511,7 @@ const TrafficChartCard = React.memo(function TrafficChartCard({
             dataKey="bytesOut"
             name="出站流量"
             stroke={chartStrokes.comparison}
+            strokeDasharray={chartDash(chartStrokes.comparison)}
           />
           <ChartNowMarker time={latest?.time} value={latest?.bytesIn} />
         </LineChart>

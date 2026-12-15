@@ -273,7 +273,7 @@ export default function LimitPage() {
       />
 
       {rules.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-default-500">
+        <div className="page-summary">
           <span>
             共{" "}
             <span className="font-semibold tabular-nums text-foreground">
@@ -356,7 +356,7 @@ export default function LimitPage() {
             >
               <div className="flex min-w-0 items-center justify-between gap-2">
                 <span
-                  className="truncate text-[13.5px] font-semibold text-foreground"
+                  className="truncate text-sm font-semibold text-foreground"
                   title={rule.name}
                 >
                   {rule.name}

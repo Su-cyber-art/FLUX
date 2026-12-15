@@ -18,7 +18,7 @@ import { Info } from "lucide-react";
 
 export type ThemeMode = "light" | "dark" | "system";
 export const ACCENTS = [
-  { value: "native", label: "琥珀" },
+  { value: "native", label: "黑白灰" },
   { value: "blue", label: "海蓝" },
   { value: "indigo", label: "靛青" },
   { value: "teal", label: "青绿" },
@@ -49,7 +49,26 @@ const cssVariablesResolver: CSSVariablesResolver = (theme) => {
     "--mantine-color-anchor": "var(--native-ink)",
   };
 
+  // Mantine also uses numbered palette shades for avatars, tooltips and controls.
+  const grays = [
+    "#fafafa",
+    "#f5f5f5",
+    "#e8e8e8",
+    "#d4d4d4",
+    "#b8b8b8",
+    "#929292",
+    "#6a6a6a",
+    "#484848",
+    "#292929",
+    "#171717",
+  ];
+
   for (const color of Object.keys(theme.colors)) {
+    if (color !== theme.primaryColor && color !== "native") {
+      grays.forEach((shade, index) => {
+        colors[`--mantine-color-${color}-${index}`] = shade;
+      });
+    }
     if (color === "dark") continue;
     const ink =
       color === "red"
@@ -181,7 +200,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         defaultRadius: "md",
         cursorType: "pointer",
         fontFamily: "var(--native-font)",
-        fontFamilyMonospace: "var(--native-font)",
+        fontFamilyMonospace: "var(--native-mono)",
         fontSizes: {
           xs: "var(--native-caption)",
           sm: "var(--native-label)",

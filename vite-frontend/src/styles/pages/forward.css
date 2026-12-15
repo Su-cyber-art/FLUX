@@ -1,25 +1,9 @@
 @layer components {
-  /* --- Page summary line under the toolbar --- */
-  .forward-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 16px;
-    margin: -4px 0 18px;
-    padding: 0 2px;
-    font-size: var(--native-caption);
-    color: var(--default-500);
-  }
-  .forward-summary .status-dot {
-    font-size: var(--native-caption);
-    color: inherit;
-  }
-
   /* --- Owner sections: a quiet header row, no card --- */
   .forward-board {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 24px;
   }
   .forward-owner-head {
     display: flex;
@@ -55,7 +39,7 @@
     border-radius: var(--native-radius-tile);
   }
   .forward-group + .forward-group {
-    margin-top: 20px;
+    margin-top: 16px;
   }
   .forward-group[data-collapsed] + .forward-group {
     margin-top: 4px;
@@ -244,7 +228,7 @@
     white-space: nowrap;
   }
   .forward-state[data-tone="success"] {
-    color: var(--default-600);
+    color: var(--success-ink);
   }
   .forward-state[data-tone="warning"] {
     color: var(--warning-ink);
@@ -289,8 +273,11 @@
   .forward-card-route {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     margin: 0;
+    background: var(--content2);
+    border-radius: var(--native-radius-ribbon);
+    padding: 9px 12px;
   }
   .forward-card-route > div {
     display: flex;
@@ -317,6 +304,12 @@
     margin-top: auto;
     padding-top: 10px;
     border-top: 0.5px solid var(--native-hairline);
+  }
+  @media (max-width: 380px) {
+    .forward-card-foot .forward-flow-detail {
+      white-space: normal;
+      text-wrap: balance;
+    }
   }
   .forward-card-actions {
     display: flex;
@@ -352,7 +345,10 @@
     transition: background-color var(--duration-fast) ease;
   }
   .forward-row + .forward-row {
-    background-image: linear-gradient(var(--native-hairline), var(--native-hairline));
+    background-image: linear-gradient(
+      var(--native-hairline),
+      var(--native-hairline)
+    );
     background-size: calc(100% - var(--native-list-inset)) 0.5px;
     background-position: right top;
     background-repeat: no-repeat;
@@ -366,7 +362,11 @@
   .forward-row[data-dragging] {
     position: relative;
     z-index: 5;
-    background: color-mix(in srgb, var(--native-glass) 80%, var(--native-canvas));
+    background: color-mix(
+      in srgb,
+      var(--native-glass) 80%,
+      var(--native-canvas)
+    );
     box-shadow: var(--native-shadow);
   }
   .forward-row-lead {
@@ -430,9 +430,9 @@
     .forward-row {
       grid-template-columns:
         44px minmax(140px, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.4fr)
-        150px 100px 92px;
+        156px 96px 92px;
       grid-template-areas: "lead name in out flow status actions";
-      column-gap: 16px;
+      column-gap: 12px;
       padding-inline: 12px;
     }
     .forward-list-head {

@@ -15,12 +15,15 @@ import {
   CircleArrowUp,
   Ellipsis,
   GripVertical,
+  Server,
+  Cloud,
   RotateCcw,
   SquarePen,
   Terminal,
   Trash2,
 } from "lucide-react";
 
+import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
 import { uiColor, usageTone } from "@/components/ui/shared";
 import { cn } from "@/lib/utils";
@@ -521,6 +524,11 @@ export const NodeCard = ({
       data-selected={selected || undefined}
     >
       <div className="node-card-head">
+        {!selectMode && (
+          <IconTile size="lg">
+            {isRemote ? <Cloud size={18} /> : <Server size={18} />}
+          </IconTile>
+        )}
         {selectMode && (
           <Checkbox
             aria-label={`选择 ${node.name}`}

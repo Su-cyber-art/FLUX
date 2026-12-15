@@ -13,9 +13,15 @@ export function UsageBar({ percent, unlimited, label }: UsageBarProps) {
   return (
     <Progress
       aria-label={label}
-      color={unlimited ? "var(--native-well)" : "var(--native-ink-2)"}
+      color={
+        unlimited
+          ? "var(--native-well)"
+          : percent >= 100
+            ? "var(--native-error)"
+            : "var(--native-tint)"
+      }
       radius="xl"
-      size={8}
+      size={6}
       value={unlimited ? 100 : percent}
     />
   );

@@ -20,6 +20,7 @@ import {
 } from "@mantine/core";
 import { useDisclosure, useHotkeys } from "@mantine/hooks";
 import {
+  ChevronDown,
   ChevronRight,
   Ellipsis,
   LogOut,
@@ -185,8 +186,16 @@ export default function ApplicationLayout() {
       zIndex={450}
     >
       <Menu.Target>
-        <UnstyledButton aria-label="账号菜单" className="app-toolbar-circle">
-          <UserRound aria-hidden size={20} />
+        <UnstyledButton aria-label="账号菜单" className="app-account">
+          <span aria-hidden className="app-account-avatar">
+            {Array.from(userName)[0].toUpperCase()}
+          </span>
+          {!isMobile && (
+            <>
+              <span className="app-account-name">{userName}</span>
+              <ChevronDown aria-hidden size={14} />
+            </>
+          )}
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
@@ -248,7 +257,9 @@ export default function ApplicationLayout() {
       className="app-brand"
       to="/dashboard"
     >
-      <BrandLogo size={compact ? 22 : 19} />
+      <span className="app-brand-mark">
+        <BrandLogo size={30} />
+      </span>
       {!compact && (
         <Text truncate className="app-brand-name">
           {config.name}
@@ -284,10 +295,7 @@ export default function ApplicationLayout() {
                     component={Link}
                     disabled={disabled}
                     label={condensed ? null : item.title}
-                    leftSection={<Icon aria-hidden size={18} />}
-                    rightSection={
-                      isMobile ? <ChevronRight aria-hidden size={14} /> : null
-                    }
+                    leftSection={<Icon aria-hidden size={17} />}
                     to={item.path}
                     onClick={(event) => {
                       if (disabled) event.preventDefault();
@@ -325,7 +333,6 @@ export default function ApplicationLayout() {
     <Box
       className="app-shell"
       data-compact={compact || undefined}
-      data-hero={isDashboard || undefined}
       data-mobile={isMobile || undefined}
     >
       {!isMobile && (
@@ -362,7 +369,11 @@ export default function ApplicationLayout() {
                 >
                   <Search aria-hidden size={17} />
                   <span>搜索页面…</span>
-                  <Kbd size="xs">⌘K</Kbd>
+                  <Kbd size="xs">
+                    {/Mac|iPhone|iPad/.test(navigator.platform)
+                      ? "⌘ K"
+                      : "Ctrl K"}
+                  </Kbd>
                 </UnstyledButton>
               )}
               {themeToggle}
@@ -371,18 +382,20 @@ export default function ApplicationLayout() {
           </div>
         </header>
         <div className="app-content">
-          {isDashboard ? (
-            <Title className="sr-only" order={1}>
-              {current.title}
+          <header key={current.path} className="app-page-heading">
+            <Title order={1}>
+              {isDashboard ? `${greeting()}，${userName}` : current.title}
             </Title>
-          ) : (
-            <header
-              key={`heading:${current.path}`}
-              className="app-page-heading"
-            >
-              <Title order={1}>{current.title}</Title>
-            </header>
-          )}
+            {isDashboard && (
+              <time>
+                {new Date().toLocaleDateString("zh-CN", {
+                  month: "long",
+                  day: "numeric",
+                  weekday: "long",
+                })}
+              </time>
+            )}
+          </header>
           {denied ? (
             <Alert color="orange" title="暂无访问权限">
               请联系管理员授权。
@@ -399,11 +412,6 @@ export default function ApplicationLayout() {
           ) : (
             <PageErrorBoundary key={`route:${location.pathname}`}>
               <div className="app-route">
-                {isDashboard && (
-                  <p className="app-dashboard-greeting">
-                    {greeting()}，{userName}
-                  </p>
-                )}
                 <Suspense
                   fallback={<PageLoadingState message="正在加载页面…" />}
                 >
@@ -477,10 +485,16 @@ export default function ApplicationLayout() {
           <ModalBody>
             <TextInput
               data-autofocus
+              aria-activedescendant={
+                matches[selected] ? `page-match-${selected}` : undefined
+              }
+              aria-controls="page-matches"
+              aria-expanded={searchOpened}
               aria-label="搜索页面名称"
               className="native-search"
               leftSection={<Search size={16} />}
               placeholder="搜索页面名称或功能…"
+              role="combobox"
               value={search}
               onChange={(event) => {
                 setSearch(event.currentTarget.value);
@@ -493,27 +507,31 @@ export default function ApplicationLayout() {
                   event.preventDefault();
                   const step = event.key === "ArrowDown" ? 1 : -1;
 
-                  setSelected((index) =>
-                    matches.length
-                      ? (index + step + matches.length) % matches.length
-                      : 0,
-                  );
+                  if (!matches.length) return;
+                  const next =
+                    (selected + step + matches.length) % matches.length;
+
+                  setSelected(next);
+                  document
+                    .getElementById(`page-match-${next}`)
+                    ?.scrollIntoView({ block: "nearest" });
                 }
                 if (event.key === "Enter") openMatch(selected);
               }}
             />
-            <div className="app-quick-results" role="listbox">
+            <div className="app-quick-results" id="page-matches" role="listbox">
               {matches.map((item, index) => (
                 <UnstyledButton
                   key={item.path}
                   aria-selected={index === selected}
                   className="app-quick-item"
                   data-selected={index === selected || undefined}
+                  id={`page-match-${index}`}
                   role="option"
                   onClick={() => openMatch(index)}
                   onMouseEnter={() => setSelected(index)}
                 >
-                  <item.icon aria-hidden size={18} />
+                  <item.icon aria-hidden size={17} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">
                       {item.title}

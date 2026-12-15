@@ -30,7 +30,7 @@ export function VersionFooter({
   const [channel, setChannel] = useState<UpdateReleaseChannel>(
     getUpdateReleaseChannel(),
   );
-  const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [updateError, setUpdateError] = useState<string>();
   const [latestUpdateVersion, setLatestUpdateVersion] = useState<string | null>(
     null,
   );
@@ -65,20 +65,23 @@ export function VersionFooter({
         return;
       }
 
-      if (!latestVersion) {
-        setUpdateAvailable(false);
-        setLatestUpdateVersion(null);
-
-        return;
-      }
-
-      const hasUpdate = hasVersionUpdate(version, latestVersion);
-
-      setUpdateAvailable(hasUpdate);
-      setLatestUpdateVersion(hasUpdate ? latestVersion : null);
+      setUpdateError(undefined);
+      setLatestUpdateVersion(
+        latestVersion && hasVersionUpdate(version, latestVersion)
+          ? latestVersion
+          : null,
+      );
     };
 
-    void checkUpdate();
+    void checkUpdate().catch((error: unknown) => {
+      if (!active) return;
+      setLatestUpdateVersion(null);
+      setUpdateError(
+        error instanceof Error
+          ? `暂时无法检查更新（${error.message}）`
+          : "暂时无法检查更新",
+      );
+    });
 
     return () => {
       active = false;
@@ -88,8 +91,10 @@ export function VersionFooter({
   return (
     <div className={containerClassName}>
       <p className={versionClassName}>
-        <span className="whitespace-nowrap">v{version}</span>
-        {updateAvailable && latestUpdateVersion && (
+        <span className="whitespace-nowrap" title={updateError}>
+          v{version}
+        </span>
+        {latestUpdateVersion && (
           <span
             className={cn(
               "ml-2 inline-flex items-center whitespace-nowrap rounded-md bg-primary-soft px-1.5 py-0.5 text-[10px] font-medium leading-4 text-primary",

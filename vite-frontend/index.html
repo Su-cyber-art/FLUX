@@ -5,7 +5,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <meta name="theme-color" content="#f6f6f4" />
+    <meta name="theme-color" content="#f7f7f7" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="FLVX" />
@@ -20,7 +20,7 @@
         document.documentElement.setAttribute('data-mantine-color-scheme', dark ? 'dark' : 'light');
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-        if (dark) document.querySelector('meta[name=theme-color]').setAttribute('content', '#0b0b0d');
+        if (dark) document.querySelector('meta[name=theme-color]').setAttribute('content', '#101010');
         try {
           var icon = localStorage.getItem('vite_config_app_favicon');
           if (icon) { var link = document.createElement('link'); link.id = 'app-favicon'; link.rel = 'icon'; link.href = icon; document.head.appendChild(link); }
@@ -28,8 +28,8 @@
       })();
     </script>
     <style>
-      html { background-color: #f6f6f4; }
-      html[data-mantine-color-scheme="dark"] { background-color: #0b0b0d; }
+      html { background-color: #f7f7f7; }
+      html[data-mantine-color-scheme="dark"] { background-color: #101010; }
       body { margin: 0; }
       #root { min-height: 100dvh; }
     </style>

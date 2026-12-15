@@ -1500,7 +1500,7 @@ export default function NodePage() {
       />
 
       {!loading && nodeList.length > 0 && (
-        <div className="node-summary">
+        <div className="page-summary">
           <span>
             共 <strong>{displayNodes.length}</strong> 个节点
           </span>

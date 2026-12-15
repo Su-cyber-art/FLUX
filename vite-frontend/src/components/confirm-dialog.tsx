@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Button } from "@mantine/core";
+import { TriangleAlert } from "lucide-react";
 
 import {
   Modal,
@@ -39,7 +40,12 @@ export function ConfirmDialog({
   return (
     <Modal opened={opened} size="sm" zIndex={zIndex} onClose={onClose}>
       <ModalContent>
-        <ModalHeader>{title}</ModalHeader>
+        <ModalHeader>
+          <span className="flex items-center gap-2">
+            <TriangleAlert aria-hidden className="shrink-0" size={18} />
+            {title}
+          </span>
+        </ModalHeader>
         <ModalBody>
           <div className="text-sm text-default-600">{message}</div>
         </ModalBody>

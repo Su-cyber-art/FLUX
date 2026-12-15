@@ -1,11 +1,7 @@
 import { Progress } from "@mantine/core";
 import { Activity, ArrowDown, ArrowUp, Clock } from "lucide-react";
 
-import {
-  DistroIcon,
-  getDistroColor,
-  parseDistroFromVersion,
-} from "@/components/distro-icon";
+import { DistroIcon, parseDistroFromVersion } from "@/components/distro-icon";
 import { uiColor } from "@/components/ui/shared";
 import {
   RealtimeNodeMetric,
@@ -62,7 +58,6 @@ export function ServerCard({
         <DistroIcon
           className="h-4 w-4 shrink-0 text-default-400"
           distro={distro}
-          style={{ color: isOnline ? getDistroColor(distro) : undefined }}
         />
         <span className="mon-tile-name">{node.name}</span>
         <span

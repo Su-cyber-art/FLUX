@@ -20,6 +20,7 @@ import {
   chartAxisProps,
   chartTimeAxisProps,
   chartStrokes,
+  chartDash,
   ChartNowMarker,
   ChartStamps,
   chartLineProps,
@@ -271,6 +272,7 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
                     dataKey={line.dataKey}
                     name={line.name}
                     stroke={line.color}
+                    strokeDasharray={chartDash(line.color)}
                   />
                 ))}
                 <ChartNowMarker

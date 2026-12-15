@@ -8,6 +8,18 @@
       margin-inline-end: 0;
     }
   }
+  @container page-toolbar (max-width: 32rem) {
+    .page-toolbar-start
+      > .mantine-SegmentedControl-root:has(~ .page-toolbar-search) {
+      width: 100%;
+    }
+    .page-toolbar-start:empty {
+      display: none;
+    }
+    .page-toolbar-end .mantine-Button-root {
+      padding-inline: 12px;
+    }
+  }
   @container page-toolbar (min-width: 43rem) {
     .page-toolbar-start {
       width: auto;
@@ -59,6 +71,25 @@
     .app-modal-footer > button {
       flex: 1 1 auto;
       min-height: var(--native-control);
+    }
+    .settings-card
+      .settings-row:has(
+        .settings-row-control > .mantine-Switch-root:only-child
+      ) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+    .app-mobile-dock {
+      isolation: isolate;
+    }
+    .app-mobile-dock::before {
+      content: "";
+      position: absolute;
+      inset: -20px calc(-1 * var(--native-tab-offset))
+        calc(-1 * (var(--native-tab-offset) + var(--safe-area-bottom)));
+      background: linear-gradient(transparent, var(--native-canvas));
+      pointer-events: none;
+      z-index: -1;
     }
   }
   @media (pointer: coarse) {

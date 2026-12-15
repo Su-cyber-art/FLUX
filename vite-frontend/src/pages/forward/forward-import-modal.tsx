@@ -170,7 +170,7 @@ export function ForwardImportModal({
                   className="max-h-40 overflow-y-auto space-y-1"
                   style={{
                     scrollbarWidth: "thin",
-                    scrollbarColor: "rgb(156 163 175) transparent",
+                    scrollbarColor: "var(--native-ink-3) transparent",
                   }}
                 >
                   {importResults.map((result, index) => (

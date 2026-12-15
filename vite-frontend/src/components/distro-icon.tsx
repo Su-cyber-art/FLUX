@@ -5,28 +5,6 @@ import type { SVGProps } from "react";
  * Version strings from the agent look like "v1.0.0 (ubuntu/amd64)".
  */
 
-const distroColors: Record<string, string> = {
-  ubuntu: "#E95420",
-  debian: "#A81D33",
-  centos: "#262577",
-  rocky: "#10B981",
-  alma: "#0F4266",
-  alpine: "#0D597F",
-  fedora: "#51A2DA",
-  arch: "#1793D1",
-  opensuse: "#73BA25",
-  suse: "#73BA25",
-  rhel: "#EE0000",
-  redhat: "#EE0000",
-  oracle: "#F80000",
-  amazon: "#FF9900",
-  amzn: "#FF9900",
-  kali: "#557C94",
-  mint: "#87CF3E",
-  gentoo: "#54487A",
-  manjaro: "#35BF5C",
-};
-
 /* ---------- Official SVG logo components (simple-icons paths) ---------- */
 
 function UbuntuIcon(props: SVGProps<SVGSVGElement>) {
@@ -137,19 +115,6 @@ export function parseDistroFromVersion(version?: string): string {
   }
 
   return "linux";
-}
-
-/**
- * Returns a branded color for the detected distro.
- */
-export function getDistroColor(distro: string): string {
-  const key = distro.toLowerCase();
-
-  for (const [name, color] of Object.entries(distroColors)) {
-    if (key.includes(name)) return color;
-  }
-
-  return "#6366F1"; // default indigo for unknown linux
 }
 
 /**

@@ -9,7 +9,7 @@
     flex-direction: column;
     gap: var(--native-panel-gap);
     min-width: 0;
-    max-width: 760px;
+    max-width: 920px;
   }
 
   .settings-nav {
@@ -22,7 +22,7 @@
     padding: 3px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    border-radius: var(--native-radius-full);
+    border-radius: var(--native-radius-ribbon);
     background: var(--native-well);
     scrollbar-width: none;
   }
@@ -36,7 +36,7 @@
     flex-shrink: 0;
     min-height: 36px;
     padding: 0 10px;
-    border-radius: var(--native-radius-full);
+    border-radius: var(--native-radius-ribbon);
     font-size: var(--native-label);
     font-weight: 500;
     color: var(--default-600);
@@ -65,7 +65,7 @@
     font-weight: 600;
   }
   .settings-nav-item[data-active] svg {
-    color: var(--foreground);
+    color: var(--native-tint);
   }
 
   /* Cards */
@@ -127,7 +127,10 @@
     padding: 12px var(--native-panel-pad);
   }
   .settings-card .settings-row + .settings-row {
-    background-image: linear-gradient(var(--native-hairline), var(--native-hairline));
+    background-image: linear-gradient(
+      var(--native-hairline),
+      var(--native-hairline)
+    );
     background-repeat: no-repeat;
     background-size: calc(100% - var(--native-panel-pad)) 0.5px;
     background-position: right top;
@@ -138,7 +141,7 @@
     gap: 6px;
     margin: 0;
     font-size: var(--native-body);
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1.4;
     color: var(--foreground);
   }
@@ -213,26 +216,6 @@
     background: var(--warning-soft);
     color: var(--warning-ink);
     font-size: var(--native-caption);
-  }
-
-  /* Accent swatches (theme settings). */
-  .accent-choice {
-    display: grid;
-    place-items: center;
-    width: var(--native-control);
-    height: var(--native-control);
-    border-radius: var(--native-radius-full);
-    transition: box-shadow var(--duration-fast) ease;
-  }
-  .accent-choice:hover {
-    box-shadow: 0 0 0 1px var(--border-strong);
-  }
-  .accent-choice:focus-visible {
-    outline: 2px solid var(--native-tint);
-    outline-offset: 1px;
-  }
-  .accent-choice[aria-pressed="true"] {
-    background: var(--native-well);
   }
 
   /* Brand asset uploader: a small preview tile next to its buttons. */
@@ -318,7 +301,7 @@
     width: 100%;
     min-height: var(--native-row);
     padding: 9px 12px;
-    border-radius: var(--native-radius-full);
+    border-radius: var(--native-radius-ribbon);
     background: transparent;
     font-size: var(--native-label);
     color: var(--default-700);
@@ -342,7 +325,10 @@
   /* Sticky unsaved-changes bar. */
   .config-save-bar {
     position: sticky;
-    bottom: max(calc(16px + var(--safe-area-bottom)), var(--app-dock-clearance));
+    bottom: max(
+      calc(16px + var(--safe-area-bottom)),
+      var(--app-dock-clearance)
+    );
     z-index: 30;
     display: flex;
     flex-wrap: wrap;
@@ -373,7 +359,7 @@
   }
   @media (min-width: 75em) {
     .settings-layout {
-      grid-template-columns: minmax(158px, 184px) minmax(0, 760px);
+      grid-template-columns: minmax(158px, 184px) minmax(0, 920px);
       align-items: start;
       gap: 24px;
     }
@@ -397,7 +383,8 @@
       background: color-mix(in srgb, var(--foreground) 4%, transparent);
     }
     .settings-nav-item[data-active] {
-      background: var(--native-well);
+      background: var(--primary-soft);
+      color: var(--native-tint);
       box-shadow: none;
     }
     .settings-card {

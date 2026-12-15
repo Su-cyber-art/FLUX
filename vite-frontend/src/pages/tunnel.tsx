@@ -1205,7 +1205,7 @@ export default function TunnelPage() {
       />
 
       {tunnels.length > 0 && (
-        <div className="tunnel-summary">
+        <div className="page-summary">
           <span>
             共 <strong>{sortedTunnels.length}</strong> 条隧道
             {sortedTunnels.length !== tunnels.length &&

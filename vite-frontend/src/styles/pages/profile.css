@@ -4,14 +4,19 @@
     flex-direction: column;
     gap: var(--native-panel-gap);
     width: 100%;
-    max-width: 760px;
+    max-width: 920px;
   }
   .profile-account {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 14px;
-    min-height: 72px;
+    min-height: 84px;
+    background-image: linear-gradient(
+      105deg,
+      var(--primary-soft),
+      transparent 70%
+    );
     padding: 16px var(--native-panel-pad);
   }
   .profile-avatar {
@@ -22,8 +27,8 @@
     width: 40px;
     height: 40px;
     border-radius: 999px;
-    background: var(--native-well);
-    color: var(--native-ink);
+    background: var(--native-tint);
+    color: var(--native-action-ink);
     font-size: var(--native-body);
     font-weight: 600;
     letter-spacing: 0.02em;

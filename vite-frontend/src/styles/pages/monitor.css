@@ -1,4 +1,24 @@
 @layer components {
+  @media (max-width: 380px) {
+    .mon-toolbar .mantine-SegmentedControl-label {
+      padding-inline: 7px;
+    }
+    .mon-toolbar .mantine-Button-root {
+      padding-inline: 9px;
+    }
+  }
+  @media (max-width: 359px) {
+    .mon-toolbar > .mantine-SegmentedControl-root {
+      width: 100%;
+    }
+    .mon-toolbar > div:last-child {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .monitor-page .kpi-strip .kpi-label {
+      font-size: var(--native-caption);
+    }
+  }
   .mon-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -47,7 +67,7 @@
       background-color var(--duration-fast) ease;
   }
   .mon-tile:hover {
-    background-color: var(--native-clear-fill);
+    border-color: var(--border-strong);
   }
   .mon-tile:focus-visible {
     outline: 2px solid var(--native-tint);
@@ -73,6 +93,9 @@
     flex: none;
   }
   .mon-tile-metrics {
+    padding: 12px;
+    background: var(--content2);
+    border-radius: var(--native-radius-ribbon);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 16px;
@@ -239,10 +262,15 @@
     background: var(--success);
   }
   .mon-beat[data-tone="warning"] {
-    background: var(--warning);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--warning) 0 2px,
+      transparent 2px 4px
+    );
   }
   .mon-beat[data-tone="danger"] {
-    background: var(--danger);
+    background: transparent;
+    border: 1px solid var(--danger);
   }
 
   .metric-value {

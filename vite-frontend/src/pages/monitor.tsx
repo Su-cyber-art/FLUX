@@ -6,12 +6,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRightLeft,
   CircleAlert,
-  LayoutGrid,
-  List,
+  Cpu,
+  Network,
+  Activity,
   RefreshCw,
   Server,
 } from "lucide-react";
 
+import { ViewModeToggle, type ViewMode } from "@/components/page-toolbar";
+import { useMobileBreakpoint } from "@/hooks/useMobileBreakpoint";
 import { KpiCell, KpiStrip } from "@/components/stat-card";
 import toast from "@/lib/notifications";
 import { AnimatedPage } from "@/components/animated-page";
@@ -55,7 +58,9 @@ export default function MonitorPage() {
   const [nodes, setNodes] = useState<MonitorNodeApiItem[]>([]);
   const [nodesLoading, setNodesLoading] = useState(false);
   const [nodesError, setNodesError] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+  const narrow = useMobileBreakpoint();
+  const [selectedView, setViewMode] = useState<ViewMode>();
+  const viewMode = selectedView ?? (narrow ? "grid" : "list");
   const [activeTab, setActiveTab] = useState<MonitorTab>("nodes");
 
   const realtimeNodeStatusRef = useRef(new Map<number, { status: number }>());
@@ -266,7 +271,7 @@ export default function MonitorPage() {
         : `${aggregateMetrics.reportingCount} 个节点上报中`;
 
   return (
-    <AnimatedPage>
+    <AnimatedPage className="monitor-page">
       <KpiStrip className="mb-5" columns={4} label="监控概览">
         <KpiCell
           caption={
@@ -282,24 +287,44 @@ export default function MonitorPage() {
               </span>
             )
           }
-          label="在线节点"
+          label={
+            <>
+              <Server aria-hidden size={16} />
+              在线节点
+            </>
+          }
           unit={`/ ${nodeMap.size}`}
           value={aggregateMetrics.onlineCount}
         />
         <KpiCell
           caption={<span>{reportingCaption}</span>}
-          label="平均 CPU 负载"
+          label={
+            <>
+              <Cpu aria-hidden size={16} />
+              平均 CPU 负载
+            </>
+          }
           unit="%"
           value={aggregateMetrics.avgCpu.toFixed(1)}
         />
         <KpiCell
-          caption={<span>TCP 与 UDP 连接合计</span>}
-          label="活跃连接"
+          caption={<span>TCP 与 UDP 合计</span>}
+          label={
+            <>
+              <Network aria-hidden size={16} />
+              活跃连接
+            </>
+          }
           value={aggregateMetrics.totalConns}
         />
         <KpiCell
-          caption={<span>在线节点收发速率合计</span>}
-          label="实时带宽"
+          caption={<span>在线节点收发合计</span>}
+          label={
+            <>
+              <Activity aria-hidden size={16} />
+              实时带宽
+            </>
+          }
           unit={bandwidth.unit}
           value={bandwidth.value}
         />
@@ -334,35 +359,11 @@ export default function MonitorPage() {
             onChange={(value) => setActiveTab(value as MonitorTab)}
           />
           <div className="flex items-center gap-2">
-            <SegmentedControl
-              aria-label="显示方式"
-              data={[
-                {
-                  value: "grid",
-                  label: (
-                    <Group gap={6} wrap="nowrap">
-                      <LayoutGrid size={14} />
-                      <span className="hidden sm:inline">卡片</span>
-                    </Group>
-                  ),
-                },
-                {
-                  value: "list",
-                  label: (
-                    <Group gap={6} wrap="nowrap">
-                      <List size={14} />
-                      <span className="hidden sm:inline">列表</span>
-                    </Group>
-                  ),
-                },
-              ]}
-              size="sm"
-              value={viewMode}
-              onChange={(value) => setViewMode(value as "list" | "grid")}
-            />
+            <ViewModeToggle value={viewMode} onChange={setViewMode} />
             {activeTab === "nodes" && (
               <Button
                 aria-label="刷新节点"
+                className="toolbar-icon-button"
                 leftSection={<RefreshCw size={14} />}
                 loading={nodesLoading}
                 size="sm"

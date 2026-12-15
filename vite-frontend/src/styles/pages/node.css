@@ -63,25 +63,6 @@
     user-select: all;
   }
 
-  /* --- Summary line above the list --- */
-  .node-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 16px;
-    margin: -4px 0 14px;
-    font-size: var(--native-caption);
-    color: var(--default-500);
-  }
-  .node-summary strong {
-    font-weight: 600;
-    color: var(--foreground);
-  }
-  .node-summary .status-dot {
-    font-size: var(--native-caption);
-    color: var(--default-500);
-  }
-
   /* --- Shared bits (cards + rows) --- */
   .node-name {
     min-width: 0;
@@ -145,7 +126,8 @@
   .node-actions .mantine-ActionIcon-root {
     color: var(--default-500);
   }
-  .node-actions .mantine-ActionIcon-root:where(:not(:disabled, [data-disabled])):hover {
+  .node-actions
+    .mantine-ActionIcon-root:where(:not(:disabled, [data-disabled])):hover {
     color: var(--foreground);
   }
   .node-drag-handle {
@@ -184,6 +166,11 @@
     margin: 0;
     font-size: var(--native-caption);
     color: var(--default-400);
+  }
+  .node-card .node-pending {
+    padding: 10px 12px;
+    background: var(--content2);
+    border-radius: var(--native-radius-ribbon);
   }
   .node-pending::before {
     content: "";
@@ -378,7 +365,10 @@
     transition: background-color var(--duration-fast) ease;
   }
   .node-row + .node-row {
-    background-image: linear-gradient(var(--native-hairline), var(--native-hairline));
+    background-image: linear-gradient(
+      var(--native-hairline),
+      var(--native-hairline)
+    );
     background-size: calc(100% - var(--native-list-inset)) 0.5px;
     background-position: right top;
     background-repeat: no-repeat;

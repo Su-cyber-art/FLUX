@@ -941,7 +941,7 @@ export default function UserPage() {
       />
 
       {!loading && users.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-default-500">
+        <div className="page-summary">
           <span>
             共{" "}
             <span className="font-semibold tabular-nums text-foreground">

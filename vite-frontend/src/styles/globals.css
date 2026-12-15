@@ -24,7 +24,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
-html:where(:has(.app-shell[data-hero], .auth-shell)) {
+html:where(:has(.auth-shell)) {
   --native-atmosphere: var(--native-scenic-atmosphere);
 }
 html:where(:has(.app-shell[data-mobile])) {
@@ -51,7 +51,8 @@ body {
   overflow-x: clip;
 }
 ::selection {
-  background: color-mix(in srgb, var(--native-glow) 48%, transparent);
+  background: var(--native-tint);
+  color: var(--native-action-ink);
 }
 :where(button, a, input, textarea, select, [tabindex]):focus-visible {
   outline: 2px solid var(--native-tint);

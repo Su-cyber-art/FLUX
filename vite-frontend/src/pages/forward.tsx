@@ -17,20 +17,9 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { Alert, Avatar, Badge, Button, Progress } from "@mantine/core";
 import {
-  Alert,
-  Avatar,
-  Badge,
-  Button,
-  Button as MantineButton,
-  Menu,
-  Progress,
-} from "@mantine/core";
-import {
-  ArrowDownUp,
   ArrowLeftRight,
-  ChevronDown,
-  Download,
   Pause,
   Play,
   Plus,
@@ -38,7 +27,6 @@ import {
   Send,
   Shuffle,
   Trash2,
-  Upload,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -110,7 +98,6 @@ import {
   ForwardListHeader,
   ForwardTunnelGroup,
   ForwardUserGroup,
-  getForwardDisplayFlow,
   isSameGroupCollapsedMap,
   isSameGroupOrderMap,
   mapForwardApiItems,
@@ -140,6 +127,10 @@ import { BatchChangeTunnelModal } from "@/pages/forward/batch-change-tunnel-moda
 import { mergeFederationShareFlow } from "@/pages/forward/federation-flow";
 import { ForwardExportModal } from "@/pages/forward/forward-export-modal";
 import { ForwardFilterModal } from "@/pages/forward/forward-filter-modal";
+import {
+  ForwardSummary,
+  ForwardTransferMenu,
+} from "@/pages/forward/forward-toolbar";
 import { ForwardFormModal } from "@/pages/forward/forward-form-modal";
 import { ForwardImportModal } from "@/pages/forward/forward-import-modal";
 import { useForwardDiagnosis } from "@/pages/forward/use-forward-diagnosis";
@@ -1216,12 +1207,6 @@ export default function ForwardPage() {
     }
   };
 
-  // 诊断规则
-  // 格式化流量
-  const formatFlow = (value: number): string => {
-    return formatTraffic(value);
-  };
-
   // 显示地址列表弹窗
   const showAddressModal = (
     addressString: string,
@@ -2083,7 +2068,7 @@ export default function ForwardPage() {
   }, [forwards, isAdmin, tokenUserId]);
 
   const forwardHandlers: ForwardItemHandlers = {
-    formatFlow,
+    formatFlow: formatTraffic,
     getStrategyDisplay,
     onSelect: toggleSelect,
     onToggleService: handleServiceToggle,
@@ -2094,14 +2079,6 @@ export default function ForwardPage() {
     onAddresses: showAddressModal,
     onCopyName: (name) => copyToClipboard(name, "规则名"),
   };
-  const runningCount = sortedForwards.filter(
-    (forward) => forward.serviceRunning,
-  ).length;
-  const totalFlow = sortedForwards.reduce(
-    (sum, forward) => sum + getForwardDisplayFlow(forward),
-    0,
-  );
-
   // 渲染规则卡片
   const renderForwardCard = (
     forward: Forward,
@@ -2124,33 +2101,11 @@ export default function ForwardPage() {
     <AnimatedPage>
       <PageToolbar
         actions={
-          <Menu withinPortal position="bottom-end" shadow="md" width={160}>
-            <Menu.Target>
-              <MantineButton
-                aria-label="导入或导出规则"
-                leftSection={<ArrowDownUp size={15} />}
-                loading={exportLoading}
-                rightSection={<ChevronDown size={14} />}
-                variant="default"
-              >
-                <span className="hidden sm:inline">导入 / 导出</span>
-              </MantineButton>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Item
-                leftSection={<Upload size={14} />}
-                onClick={handleImport}
-              >
-                导入规则
-              </Menu.Item>
-              <Menu.Item
-                leftSection={<Download size={14} />}
-                onClick={handleExport}
-              >
-                导出规则
-              </Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
+          <ForwardTransferMenu
+            loading={exportLoading}
+            onExport={handleExport}
+            onImport={handleImport}
+          />
         }
         filter={{
           count: activeFilterCount,
@@ -2181,29 +2136,7 @@ export default function ForwardPage() {
       />
 
       {forwards.length > 0 && (
-        <div className="forward-summary">
-          <span>
-            共{" "}
-            <span className="font-semibold text-foreground">
-              {sortedForwards.length}
-            </span>{" "}
-            条规则
-            {sortedForwards.length !== forwards.length &&
-              `（已筛选，全部 ${forwards.length} 条）`}
-          </span>
-          <span className="status-dot" data-tone="success">
-            运行中 {runningCount}
-          </span>
-          <span className="status-dot">
-            未运行 {sortedForwards.length - runningCount}
-          </span>
-          <span>
-            累计流量{" "}
-            <span className="font-medium text-foreground">
-              {formatFlow(totalFlow)}
-            </span>
-          </span>
-        </div>
+        <ForwardSummary items={sortedForwards} total={forwards.length} />
       )}
 
       {selectedIds.size > 0 && (

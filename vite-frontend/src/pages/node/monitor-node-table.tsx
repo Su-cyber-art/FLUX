@@ -3,11 +3,7 @@ import type * as React from "react";
 import { ActionIcon, Progress, Table } from "@mantine/core";
 import { ArrowDown, ArrowUp, ChevronRight, Server } from "lucide-react";
 
-import {
-  DistroIcon,
-  getDistroColor,
-  parseDistroFromVersion,
-} from "@/components/distro-icon";
+import { DistroIcon, parseDistroFromVersion } from "@/components/distro-icon";
 import { Card } from "@/components/ui/card";
 import { uiColor } from "@/components/ui/shared";
 import {
@@ -134,11 +130,6 @@ export function MonitorNodeTable({
                         <DistroIcon
                           className="h-4 w-4 flex-shrink-0 text-default-400"
                           distro={distro}
-                          style={{
-                            color: isOnline
-                              ? getDistroColor(distro)
-                              : undefined,
-                          }}
                         />
                         <div className="min-w-0">
                           <p className="whitespace-nowrap text-[13px] font-medium text-foreground">

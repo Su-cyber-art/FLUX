@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { Moon, Sun } from "lucide-react";
 
+import { FlowLines } from "@/components/flow-lines";
 import { BrandLogo } from "@/components/brand-logo";
 import { VersionFooter } from "@/components/version-footer";
 import { useSiteConfig } from "@/hooks/use-site-config";
@@ -19,6 +20,9 @@ export default function DefaultLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="auth-shell">
+      <div aria-hidden className="auth-art">
+        <FlowLines />
+      </div>
       <div className="auth-toolbar">
         <Tooltip label={`切换到${nextMode}模式`} position="left">
           <ActionIcon
@@ -38,9 +42,9 @@ export default function DefaultLayout({ children }: { children: ReactNode }) {
         </Tooltip>
       </div>
       <main className="auth-main">
-        <Link className="auth-brand native-glass" to="/">
+        <Link className="auth-brand" to="/">
           <span className="app-brand-mark auth-brand-mark">
-            <BrandLogo size={22} />
+            <BrandLogo size={32} />
           </span>
           <span className="auth-brand-name">{config.name}</span>
         </Link>

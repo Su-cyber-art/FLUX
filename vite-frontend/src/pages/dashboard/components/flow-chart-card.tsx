@@ -1,6 +1,7 @@
 import {
   Area,
   AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -13,7 +14,6 @@ import {
   chartAxisProps,
   chartTimeAxisProps,
   chartLineProps,
-  chartStrokes,
   ChartNowMarker,
   ChartStamps,
   chartTooltipProps,
@@ -86,15 +86,20 @@ export const FlowChartCard = ({
                     <stop
                       offset="0%"
                       stopColor="var(--native-glow)"
-                      stopOpacity={0.42}
+                      stopOpacity={0.17}
                     />
                     <stop
                       offset="100%"
                       stopColor="var(--native-glow)"
-                      stopOpacity={0.04}
+                      stopOpacity={0.005}
                     />
                   </linearGradient>
                 </defs>
+                <CartesianGrid
+                  stroke="var(--border)"
+                  strokeDasharray="4 5"
+                  vertical={false}
+                />
                 <XAxis {...chartTimeAxisProps} />
                 <YAxis
                   {...chartAxisProps}
@@ -130,7 +135,7 @@ export const FlowChartCard = ({
                   dataKey="flow"
                   fill="url(#dashboard-flow-fill)"
                   fillOpacity={1}
-                  stroke={chartStrokes.primary}
+                  stroke="var(--native-glow)"
                 />
                 <ChartNowMarker time={latest?.time} value={latest?.flow} />
               </AreaChart>

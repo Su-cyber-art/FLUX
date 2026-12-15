@@ -3,9 +3,16 @@ import { ReferenceDot } from "recharts";
 
 export const chartStrokes = {
   primary: "var(--native-tint)",
-  comparison: "var(--native-ink-2)",
+  comparison: "var(--native-compare)",
   context: "var(--native-ink-3)",
 } as const;
+
+export function chartDash(stroke: string) {
+  if (stroke === chartStrokes.comparison) return "5 3";
+  if (stroke === chartStrokes.context) return "1 4";
+
+  return undefined;
+}
 
 export const chartTooltipProps = {
   contentStyle: {
@@ -40,7 +47,7 @@ export const chartTimeAxisProps = {
 
 export const chartLineProps = {
   dot: false,
-  strokeWidth: 2.5,
+  strokeWidth: 2.25,
   strokeLinecap: "round",
   type: "monotone",
   activeDot: { r: 5, stroke: "var(--native-marker-rim)", strokeWidth: 2 },
@@ -84,15 +91,15 @@ export function ChartNowMarker({
             cx={cx}
             cy={cy}
             fill={`url(#${glow})`}
-            r={24}
+            r={13}
           />
           <circle
             cx={cx}
             cy={cy}
             fill={chartStrokes.primary}
-            r={7}
+            r={5}
             stroke="var(--native-marker-rim)"
-            strokeWidth={3}
+            strokeWidth={2}
           />
         </g>
       )}
@@ -113,11 +120,15 @@ export function ChartStamps({
         <div key={label} className="chart-stat">
           <dt>
             {stroke && (
-              <span
-                aria-hidden
-                className="chart-trace"
-                style={{ background: stroke }}
-              />
+              <svg aria-hidden className="chart-trace" viewBox="0 0 18 8">
+                <path
+                  d="M1 4H17"
+                  stroke={stroke}
+                  strokeDasharray={chartDash(stroke)}
+                  strokeLinecap="round"
+                  strokeWidth={2}
+                />
+              </svg>
             )}
             {label}
           </dt>
