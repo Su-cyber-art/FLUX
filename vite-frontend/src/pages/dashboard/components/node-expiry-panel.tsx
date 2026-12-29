@@ -1,4 +1,4 @@
-import { CalendarClock, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { type SemanticColor } from "@/components/ui/shared";
@@ -45,7 +45,8 @@ export function NodeExpiryPanel({
     <Card className="dash-panel">
       <PanelHead
         count={reminders.length}
-        icon={<TriangleAlert className="text-warning-ink" size={13} />}
+        description="7 天内需要续费或已逾期"
+        icon={<TriangleAlert className="text-warning-ink" size={14} />}
         link={{ to: "/node", label: "节点管理" }}
         title="节点到期提醒"
       />
@@ -67,7 +68,6 @@ export function NodeExpiryPanel({
           return (
             <li key={node.id} className="dash-row dash-expiry-row">
               <p className="dash-row-name" title={node.name}>
-                <CalendarClock aria-hidden size={18} />
                 {node.name}
               </p>
               <span className="status-dot" data-tone={status.tone}>
@@ -78,13 +78,9 @@ export function NodeExpiryPanel({
           );
         })}
       </ul>
-      <div className="dash-panel-foot">
-        <span>
-          {hidden > 0
-            ? `另有 ${hidden} 个节点未显示`
-            : "7 天内需要续费或已逾期的节点，按续费周期自动推算"}
-        </span>
-      </div>
+      {hidden > 0 && (
+        <p className="dash-panel-foot">另有 {hidden} 个节点未显示</p>
+      )}
     </Card>
   );
 }

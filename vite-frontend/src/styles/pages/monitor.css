@@ -15,9 +15,6 @@
       width: 100%;
       justify-content: space-between;
     }
-    .monitor-page .kpi-strip .kpi-label {
-      font-size: var(--native-caption);
-    }
   }
   .mon-toolbar {
     display: flex;
@@ -42,11 +39,6 @@
     color: var(--foreground);
     font-variant-numeric: tabular-nums;
   }
-  .mon-sep {
-    width: 1px;
-    height: 12px;
-    background: var(--border);
-  }
 
   .mon-matrix {
     display: grid;
@@ -56,89 +48,49 @@
   .mon-tile {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 9px;
     min-width: 0;
-    padding: 16px var(--native-panel-pad);
-    text-align: left;
+    padding: 12px var(--native-panel-pad);
     border-radius: var(--native-radius-tile);
+    text-align: left;
     cursor: pointer;
-    transition:
-      border-color var(--duration-fast) ease,
-      background-color var(--duration-fast) ease;
+    transition: border-color var(--duration-fast) ease;
   }
   .mon-tile:hover {
     border-color: var(--border-strong);
   }
-  .mon-tile:focus-visible {
-    outline: 2px solid var(--native-tint);
-    outline-offset: 2px;
-  }
   .mon-tile-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     min-width: 0;
   }
   .mon-tile-name {
     min-width: 0;
     overflow: hidden;
+    color: var(--native-ink);
     font-size: var(--native-body);
     font-weight: 600;
-    color: var(--foreground);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .mon-tile-sub {
-    margin-left: auto;
     flex: none;
-  }
-  .mon-tile-metrics {
-    padding: 12px;
-    background: var(--content2);
-    border-radius: var(--native-radius-ribbon);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 16px;
-  }
-  .mon-kv {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-  .mon-kv-label {
-    font-size: var(--native-caption);
-    color: var(--default-500);
-  }
-  .mon-kv-value {
-    margin: 0;
-    overflow: hidden;
-    font-size: var(--native-label);
-    font-weight: 500;
-    color: var(--foreground);
-    font-variant-numeric: tabular-nums;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    margin-left: auto;
   }
   .mon-tile-foot {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 2px 14px;
     min-width: 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
+    color: var(--native-ink-2);
     font-size: var(--native-caption);
-    color: var(--default-500);
+    font-variant-numeric: tabular-nums;
   }
-  .mon-tile-foot > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .mon-tile[data-idle] .node-metric-value {
+    color: var(--native-ink-3);
   }
 
   /* Usage cell: thin bar + value */
@@ -150,13 +102,12 @@
   }
   .mon-usage-track {
     width: 48px;
-    height: 4px;
+    height: 5px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--foreground) 8%, transparent);
   }
   .mon-usage .mantine-Progress-root {
     width: 48px;
-    --progress-size: 4px !important;
   }
   .mon-usage-value {
     min-width: 40px;
@@ -165,9 +116,8 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  .mon-muted,
-  .mon-kv-value.mon-muted {
-    color: var(--default-400);
+  .mon-muted {
+    color: var(--native-ink-3);
   }
   .mon-stack {
     display: flex;
@@ -181,9 +131,6 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-  }
-  .mon-stack svg {
-    color: var(--default-400);
   }
 
   /* Detail view header */
@@ -207,24 +154,24 @@
   .monitor-pill {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-height: 36px;
+    gap: 6px;
+    min-height: 32px;
     padding: 0 10px;
     border: 0;
-    border-radius: var(--native-radius-full);
+    border-radius: var(--native-radius-ribbon);
     background: var(--native-well);
-    color: var(--default-600);
+    color: var(--native-ink-2);
     font-size: var(--native-caption);
     transition:
       background-color var(--duration-fast) ease,
-      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
       color var(--duration-fast) ease;
   }
   .monitor-pill:hover {
     background: var(--content2);
   }
   .monitor-pill[aria-pressed="true"] {
-    background: var(--native-segment);
+    background: var(--primary-soft);
     color: var(--primary-ink);
     font-weight: 500;
   }
@@ -262,20 +209,43 @@
     background: var(--success);
   }
   .mon-beat[data-tone="warning"] {
-    background: repeating-linear-gradient(
-      135deg,
-      var(--warning) 0 2px,
-      transparent 2px 4px
-    );
+    background: var(--warning);
   }
   .mon-beat[data-tone="danger"] {
-    background: transparent;
-    border: 1px solid var(--danger);
+    background: var(--danger);
+  }
+  @media (max-width: 47.99em) {
+    .mon-tile {
+      gap: 7px;
+      padding-block: 10px;
+    }
+  }
+
+  /* Tunnel quality tile */
+  .mon-quality {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 14px;
+  }
+  .mon-quality-label {
+    overflow: hidden;
+    color: var(--native-ink-2);
+    font-size: var(--native-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mon-tile .mon-beats {
+    gap: 2px;
+  }
+  .mon-tile .mon-beat {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 9px;
+    height: 16px;
   }
 
   .metric-value {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    letter-spacing: -0.015em;
   }
 }

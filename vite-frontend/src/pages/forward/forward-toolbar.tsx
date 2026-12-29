@@ -1,5 +1,5 @@
 import { Button, Menu } from "@mantine/core";
-import { ArrowDownUp, ChevronDown, Download, Upload } from "lucide-react";
+import { ArrowDownUp, Download, Upload } from "lucide-react";
 
 import {
   type Forward,
@@ -21,12 +21,12 @@ export function ForwardTransferMenu({
       <Menu.Target>
         <Button
           aria-label="导入或导出规则"
+          className="toolbar-icon-button"
           leftSection={<ArrowDownUp size={15} />}
           loading={loading}
-          rightSection={<ChevronDown size={14} />}
           variant="default"
         >
-          <span className="hidden sm:inline">导入 / 导出</span>
+          <span className="toolbar-label">导入 / 导出</span>
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
@@ -55,22 +55,20 @@ export function ForwardSummary({
   );
 
   return (
-    <div className="page-summary">
+    <>
       <span>
-        共 <span className="font-semibold text-foreground">{items.length}</span>{" "}
-        条规则
+        <strong>{items.length}</strong> 条规则
         {items.length !== total && `（已筛选，全部 ${total} 条）`}
       </span>
       <span className="status-dot" data-tone="success">
         运行中 {runningCount}
       </span>
-      <span className="status-dot">未运行 {items.length - runningCount}</span>
+      {items.length > runningCount && (
+        <span className="status-dot">未运行 {items.length - runningCount}</span>
+      )}
       <span>
-        累计流量{" "}
-        <span className="font-medium text-foreground">
-          {formatTraffic(totalFlow)}
-        </span>
+        流量 <strong>{formatTraffic(totalFlow)}</strong>
       </span>
-    </div>
+    </>
   );
 }

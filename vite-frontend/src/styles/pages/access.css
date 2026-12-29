@@ -5,12 +5,6 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
     gap: var(--native-panel-gap);
   }
-  .access-actions {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0;
-  }
 
   /* Section heading row + one flat list surface (no card around cards). */
   .access-section-head {
@@ -42,10 +36,7 @@
     transition: background-color var(--duration-fast) ease;
   }
   .access-list-row + .access-list-row {
-    border-top: 0.5px solid var(--native-hairline);
-  }
-  .access-list-row:hover {
-    background: var(--content2);
+    border-top: 1px solid var(--native-hairline);
   }
   .access-row-date {
     flex-shrink: 0;
@@ -61,15 +52,11 @@
     font-size: var(--native-label);
     color: var(--default-500);
     border: 1px dashed var(--border-strong);
-    background: var(--native-clear-fill);
     border-radius: var(--native-radius-tile);
   }
   @media (max-width: 48em) {
     .access-row-date {
       display: none;
-    }
-    .access-list-row {
-      align-items: flex-start;
     }
   }
 
@@ -79,7 +66,7 @@
     gap: 8px;
     padding: 10px 12px;
     background: var(--content2);
-    border-bottom: 0.5px solid var(--native-hairline);
+    border-bottom: 1px solid var(--native-hairline);
   }
   .group-grant-arrow {
     display: none;
@@ -101,12 +88,9 @@
 
   /* Limit page. */
   .limit-card {
-    gap: 10px;
-    padding: 16px var(--native-panel-pad);
+    gap: 8px;
+    padding: 14px var(--native-panel-pad);
     border-radius: var(--native-radius-tile);
-  }
-  .limit-card .limit-speed-unit {
-    color: var(--primary-ink);
   }
   .limit-card[data-disabled] .limit-card-speed {
     color: var(--default-500);
@@ -114,7 +98,6 @@
   .limit-card-speed {
     font-size: var(--native-tile-figure);
     font-weight: var(--native-figure-weight);
-    letter-spacing: -0.02em;
     color: var(--foreground);
     font-variant-numeric: tabular-nums;
   }
@@ -145,16 +128,7 @@
     transition: background-color var(--duration-fast) ease;
   }
   .access-table-row + .access-table-row {
-    background-image: linear-gradient(
-      var(--native-hairline),
-      var(--native-hairline)
-    );
-    background-size: calc(100% - var(--native-list-inset)) 0.5px;
-    background-position: right top;
-    background-repeat: no-repeat;
-  }
-  .access-table-row:hover {
-    background: var(--content2);
+    border-top: 1px solid var(--native-hairline);
   }
   .limit-table .access-table-row {
     display: grid;
@@ -207,7 +181,7 @@
       font-size: var(--native-caption);
       font-weight: 500;
       color: var(--default-500);
-      border-bottom: 0.5px solid var(--native-hairline);
+      border-bottom: 1px solid var(--native-hairline);
     }
     .limit-cell-status {
       justify-self: start;
@@ -219,9 +193,24 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   }
   .share-card {
-    gap: 12px;
-    padding: 16px var(--native-panel-pad);
+    gap: 10px;
+    padding: 14px var(--native-panel-pad);
     border-radius: var(--native-radius-tile);
+  }
+  @media (max-width: 47.99em) {
+    .limit-card,
+    .share-card {
+      padding: 11px 12px;
+      gap: 8px;
+    }
+    .share-meta {
+      padding-top: 8px;
+      gap: 5px 10px;
+    }
+    .access-list-row {
+      padding: 7px 8px 7px 12px;
+      gap: 9px;
+    }
   }
   .share-card .access-actions,
   .limit-card .access-actions {
@@ -231,9 +220,8 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 12px;
-    padding: 12px;
-    background: var(--content2);
-    border-radius: var(--native-radius-ribbon);
+    padding-top: 10px;
+    border-top: 1px solid var(--native-hairline);
     font-size: var(--native-caption);
   }
   .share-meta dt {
@@ -255,7 +243,7 @@
     min-width: 0;
     margin-top: auto;
     padding-top: 10px;
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
   }
   .share-token .mono-value {
     font-size: var(--native-caption);
@@ -266,7 +254,7 @@
     margin-top: auto;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
     font-size: var(--native-caption);
   }
   .share-bindings li {
@@ -277,6 +265,6 @@
     padding: 6px 0;
   }
   .share-bindings li + li {
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
   }
 }

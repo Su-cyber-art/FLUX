@@ -14,7 +14,7 @@
 
   .settings-nav {
     position: sticky;
-    top: calc(var(--app-shell-header-height) + 8px);
+    top: var(--app-shell-header-height);
     z-index: 20;
     display: flex;
     gap: 2px;
@@ -24,6 +24,7 @@
     overscroll-behavior-x: contain;
     border-radius: var(--native-radius-ribbon);
     background: var(--native-well);
+    box-shadow: 0 0 0 4px var(--native-canvas);
     scrollbar-width: none;
   }
   .settings-nav::-webkit-scrollbar {
@@ -79,15 +80,14 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 8px 16px;
-    padding: 16px var(--native-panel-pad) 12px;
-    border-bottom: 0.5px solid var(--native-hairline);
+    padding: 14px var(--native-panel-pad) 12px;
+    border-bottom: 1px solid var(--native-hairline);
   }
   .settings-card-head h2 {
     margin: 0;
     font-size: var(--native-body);
     font-weight: 600;
     line-height: 1.45;
-    letter-spacing: -0.005em;
     color: var(--foreground);
   }
   .settings-card-head p {
@@ -127,22 +127,16 @@
     padding: 12px var(--native-panel-pad);
   }
   .settings-card .settings-row + .settings-row {
-    background-image: linear-gradient(
-      var(--native-hairline),
-      var(--native-hairline)
-    );
-    background-repeat: no-repeat;
-    background-size: calc(100% - var(--native-panel-pad)) 0.5px;
-    background-position: right top;
+    border-top: 1px solid var(--native-hairline);
   }
   .settings-row-label {
     display: flex;
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: var(--native-body);
+    font-size: var(--native-label);
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.5;
     color: var(--foreground);
   }
   .settings-row[data-changed] .settings-row-label::after {
@@ -282,9 +276,6 @@
   .wallpaper-preview[data-kind="none"] {
     background-color: var(--native-canvas);
   }
-  .wallpaper-preview[data-kind="none"] {
-    background-image: var(--native-quiet-atmosphere);
-  }
   .wallpaper-preview img {
     position: absolute;
     inset: 0;
@@ -337,7 +328,7 @@
     padding: 8px 8px 8px 14px;
     border-radius: var(--native-radius-tile);
     font-size: var(--native-label);
-    animation: bar-rise 320ms var(--ease-spring) backwards;
+    animation: bar-rise 320ms var(--ease-out) backwards;
   }
 
   @media (min-width: 48em) {
@@ -364,7 +355,7 @@
       gap: 24px;
     }
     .settings-nav {
-      top: calc(var(--app-shell-header-height) + 28px);
+      top: calc(var(--app-shell-header-height) + 8px);
       flex-direction: column;
       gap: 1px;
       padding: 0;
@@ -372,6 +363,7 @@
       border: 0;
       border-radius: 0;
       background: transparent;
+      box-shadow: none;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
@@ -383,20 +375,27 @@
       background: color-mix(in srgb, var(--foreground) 4%, transparent);
     }
     .settings-nav-item[data-active] {
-      background: var(--primary-soft);
-      color: var(--native-tint);
-      box-shadow: none;
+      background: var(--native-surface);
+      color: var(--native-ink);
+      box-shadow: var(--native-segment-shadow);
     }
     .settings-card {
       scroll-margin-top: calc(var(--app-shell-header-height) + 24px);
     }
   }
   @media (max-width: 47.99em) {
+    .settings-nav-item {
+      min-height: 31px;
+      padding: 0 9px;
+      font-size: var(--native-caption);
+      gap: 5px;
+    }
     .settings-card-head {
-      padding: 12px 16px 11px;
+      padding: 10px 13px 9px;
     }
     .settings-card .settings-row {
-      padding: 12px 16px;
+      padding: 10px 13px;
+      gap: 7px 16px;
     }
     .config-save-bar > :last-child {
       width: 100%;

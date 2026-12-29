@@ -515,7 +515,7 @@ export default function PanelSharingPage() {
         }
       />
 
-      <p className="-mt-1 mb-4 text-xs text-default-500">
+      <p className="mb-3 text-xs text-default-500">
         {selectedTab === "my-shares"
           ? "把本地节点开放给其他面板使用，按分享统一管理 Token、端口范围、流量上限与到期时间。"
           : "导入其他面板分享的节点后，可以在这里查看远端端口占用、绑定的隧道与同步状态。"}

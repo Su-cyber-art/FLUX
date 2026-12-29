@@ -1,35 +1,36 @@
 import { Progress } from "@mantine/core";
-import { Activity, ArrowDown, ArrowUp, Clock } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { DistroIcon, parseDistroFromVersion } from "@/components/distro-icon";
-import { uiColor } from "@/components/ui/shared";
+import { uiColor, usageTone } from "@/components/ui/shared";
 import {
   RealtimeNodeMetric,
   formatBytesPerSecond,
   formatUptime,
-  getColorByUsage,
 } from "@/pages/node/monitor-format";
 
 const DASH = "—";
 
-function UsageKv({ label, value }: { label: string; value: number | null }) {
+function UsageMetric({
+  label,
+  value,
+}: {
+  label: string;
+  value: number | null;
+}) {
   return (
-    <div className="mon-kv">
-      <span className="mon-kv-label">{label}</span>
-      <span className={`mon-kv-value ${value === null ? "mon-muted" : ""}`}>
-        {value === null ? DASH : `${value.toFixed(1)}%`}
+    <div className="node-metric">
+      <span className="node-metric-label">{label}</span>
+      <Progress
+        aria-label={label}
+        className="flex-1"
+        color={uiColor(usageTone(value ?? 0))}
+        size={5}
+        value={value ?? 0}
+      />
+      <span className="node-metric-value">
+        {value === null ? DASH : `${value.toFixed(0)}%`}
       </span>
-      {value === null ? (
-        <div className="mon-usage-track mt-1 w-full" />
-      ) : (
-        <Progress
-          className="mt-1"
-          color={uiColor(getColorByUsage(value))}
-          radius="xl"
-          size={4}
-          value={value}
-        />
-      )}
     </div>
   );
 }
@@ -56,7 +57,7 @@ export function ServerCard({
     >
       <div className="mon-tile-head">
         <DistroIcon
-          className="h-4 w-4 shrink-0 text-default-400"
+          className={`h-4 w-4 shrink-0 ${isOnline ? "text-default-500" : "text-default-400"}`}
           distro={distro}
         />
         <span className="mon-tile-name">{node.name}</span>
@@ -68,37 +69,25 @@ export function ServerCard({
         </span>
       </div>
 
-      <div className="mon-tile-metrics">
-        <UsageKv label="CPU" value={live ? live.cpuUsage : null} />
-        <UsageKv label="内存" value={live ? live.memoryUsage : null} />
-        <div className="mon-kv">
-          <span className="mon-kv-label inline-flex items-center gap-1">
-            <ArrowUp size={11} />
-            上传
-          </span>
-          <span className={`mon-kv-value ${live ? "" : "mon-muted"}`}>
-            {live ? formatBytesPerSecond(live.netOutSpeed) : DASH}
-          </span>
-        </div>
-        <div className="mon-kv">
-          <span className="mon-kv-label inline-flex items-center gap-1">
-            <ArrowDown size={11} />
-            下载
-          </span>
-          <span className={`mon-kv-value ${live ? "" : "mon-muted"}`}>
-            {live ? formatBytesPerSecond(live.netInSpeed) : DASH}
-          </span>
-        </div>
+      <div className="node-metric-grid">
+        <UsageMetric label="CPU" value={live ? live.cpuUsage : null} />
+        <UsageMetric label="内存" value={live ? live.memoryUsage : null} />
       </div>
 
       <div className="mon-tile-foot">
-        <span>
-          <Clock className="shrink-0" size={12} />
-          {metric ? formatUptime(metric.uptime) : DASH}
+        <span className="flex gap-2.5 text-foreground">
+          <span className="flow-figure" data-dir="in" title="下载速度">
+            <ArrowDown aria-hidden size={11} />
+            {live ? formatBytesPerSecond(live.netInSpeed) : DASH}
+          </span>
+          <span className="flow-figure" data-dir="out" title="上传速度">
+            <ArrowUp aria-hidden size={11} />
+            {live ? formatBytesPerSecond(live.netOutSpeed) : DASH}
+          </span>
         </span>
-        <span className="shrink-0 tabular-nums">
-          <Activity className="shrink-0" size={12} />
-          负载 {metric ? metric.load1.toFixed(2) : DASH}
+        <span>
+          负载 {metric ? metric.load1.toFixed(2) : DASH}，运行{" "}
+          {metric ? formatUptime(metric.uptime) : DASH}
         </span>
       </div>
     </button>

@@ -71,12 +71,3 @@ export const formatUptime = (seconds: number) => {
 
   return `${hours} 小时`;
 };
-
-export const getColorByUsage = (usage?: number) => {
-  if (usage === undefined || usage === null) return "default";
-  if (usage >= 90) return "danger";
-  if (usage >= 75) return "warning";
-  if (usage >= 50) return "primary";
-
-  return "success";
-};

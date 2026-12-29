@@ -937,36 +937,34 @@ export default function UserPage() {
             onSubmit={handleSearch}
           />
         }
+        summary={
+          !loading &&
+          users.length > 0 && (
+            <>
+              <span>
+                <strong>{users.length}</strong> 个用户
+              </span>
+              <span className="status-dot" data-tone="success">
+                正常 {activeUserCount}
+              </span>
+              <span className="status-dot">
+                禁用 {users.length - activeUserCount}
+              </span>
+              {overQuotaCount > 0 && (
+                <span className="status-dot" data-tone="danger">
+                  配额超额 {overQuotaCount}
+                </span>
+              )}
+              {expiringCount > 0 && (
+                <span className="status-dot" data-tone="warning">
+                  即将过期或已过期 {expiringCount}
+                </span>
+              )}
+            </>
+          )
+        }
         view={{ value: viewMode, onChange: setViewMode }}
       />
-
-      {!loading && users.length > 0 && (
-        <div className="page-summary">
-          <span>
-            共{" "}
-            <span className="font-semibold tabular-nums text-foreground">
-              {users.length}
-            </span>{" "}
-            个用户
-          </span>
-          <span className="status-dot" data-tone="success">
-            正常 {activeUserCount}
-          </span>
-          <span className="status-dot">
-            禁用 {users.length - activeUserCount}
-          </span>
-          {overQuotaCount > 0 && (
-            <span className="status-dot" data-tone="danger">
-              配额超额 {overQuotaCount}
-            </span>
-          )}
-          {expiringCount > 0 && (
-            <span className="status-dot" data-tone="warning">
-              即将过期或已过期 {expiringCount}
-            </span>
-          )}
-        </div>
-      )}
 
       {loading ? (
         <PageLoadingState message="正在加载..." />

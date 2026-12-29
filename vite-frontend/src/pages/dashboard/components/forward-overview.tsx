@@ -1,11 +1,6 @@
-import {
-  ArrowDown,
-  ArrowLeftRight,
-  ArrowRight,
-  ArrowUp,
-  Copy,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, Copy } from "lucide-react";
 
+import { LineBadge } from "@/components/line-badge";
 import { Card } from "@/components/ui/card";
 import { PanelHead } from "@/pages/dashboard/components/panel";
 import { entryAddresses, splitList } from "@/pages/dashboard/format";
@@ -67,7 +62,6 @@ export function ForwardOverview({
     <Card className="dash-panel">
       <PanelHead
         count={forwards.length}
-        description="入口地址、目标地址与累计流量"
         link={{ to: "/forward", label: "管理规则" }}
         title="转发规则"
       />
@@ -77,63 +71,51 @@ export function ForwardOverview({
           还没有转发规则
         </p>
       ) : (
-        <>
-          <div aria-hidden className="dash-list-head dash-forward-row">
-            <span>名称</span>
-            <span>隧道</span>
-            <span>入口 → 目标</span>
-            <span className="text-right">流量</span>
-          </div>
-          <ul className="dash-list">
-            {Array.from(groups, ([tunnelName, items]) =>
-              items.map((forward) => (
-                <li key={forward.id} className="dash-row dash-forward-row">
+        <ul className="dash-list">
+          {Array.from(groups, ([tunnelName, items]) =>
+            items.map((forward) => (
+              <li key={forward.id} className="dash-row dash-forward-row">
+                <div className="dash-forward-name">
+                  <LineBadge tunnelId={forward.tunnelId} />
                   <span className="dash-row-name" title={forward.name}>
-                    <ArrowLeftRight aria-hidden size={18} />
                     {forward.name}
                   </span>
                   <span className="dash-row-meta" title={tunnelName}>
                     {tunnelName}
                   </span>
-                  <div className="dash-route">
-                    <AddressButton
-                      addresses={entryAddresses(forward.inIp, forward.inPort)}
-                      title="入口地址"
-                      onAddresses={onAddresses}
-                    />
-                    <ArrowRight className="dash-route-arrow" size={13} />
-                    <AddressButton
-                      addresses={splitList(forward.remoteAddr)}
-                      title="目标地址"
-                      onAddresses={onAddresses}
-                    />
-                  </div>
-                  <div className="dash-traffic">
-                    <span
-                      className="hidden items-center gap-0.5 sm:inline-flex"
-                      title="上传"
-                    >
-                      <ArrowUp size={11} />
-                      {formatTraffic(forward.inFlow || 0)}
-                    </span>
-                    <span
-                      className="hidden items-center gap-0.5 sm:inline-flex"
-                      title="下载"
-                    >
-                      <ArrowDown size={11} />
-                      {formatTraffic(forward.outFlow || 0)}
-                    </span>
-                    <span className="dash-traffic-total" title="计费流量">
-                      {formatTraffic(
-                        (forward.inFlow || 0) + (forward.outFlow || 0),
-                      )}
-                    </span>
-                  </div>
-                </li>
-              )),
-            )}
-          </ul>
-        </>
+                </div>
+                <div className="dash-route">
+                  <AddressButton
+                    addresses={entryAddresses(forward.inIp, forward.inPort)}
+                    title="入口地址"
+                    onAddresses={onAddresses}
+                  />
+                  <ArrowRight className="dash-route-arrow" size={13} />
+                  <AddressButton
+                    addresses={splitList(forward.remoteAddr)}
+                    title="目标地址"
+                    onAddresses={onAddresses}
+                  />
+                </div>
+                <div className="dash-traffic">
+                  <span className="flow-figure" data-dir="in" title="上传">
+                    <ArrowUp aria-hidden size={11} />
+                    {formatTraffic(forward.inFlow || 0)}
+                  </span>
+                  <span className="flow-figure" data-dir="out" title="下载">
+                    <ArrowDown aria-hidden size={11} />
+                    {formatTraffic(forward.outFlow || 0)}
+                  </span>
+                  <span className="dash-traffic-total" title="计费流量">
+                    {formatTraffic(
+                      (forward.inFlow || 0) + (forward.outFlow || 0),
+                    )}
+                  </span>
+                </div>
+              </li>
+            )),
+          )}
+        </ul>
       )}
     </Card>
   );

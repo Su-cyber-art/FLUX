@@ -1,41 +1,40 @@
 @layer components {
-  /* Labels collapse to icons on phones; drop the gap reserved for them. */
-  @media (max-width: 39.99rem) {
-    .toolbar-icon-button {
-      padding-inline: 10px;
-    }
-    .toolbar-icon-button .mantine-Button-section[data-position="left"] {
-      margin-inline-end: 0;
-    }
-  }
-  @container page-toolbar (max-width: 32rem) {
-    .page-toolbar-start
-      > .mantine-SegmentedControl-root:has(~ .page-toolbar-search) {
-      width: 100%;
-    }
-    .page-toolbar-start:empty {
-      display: none;
-    }
-    .page-toolbar-end .mantine-Button-root {
-      padding-inline: 12px;
-    }
-  }
-  @container page-toolbar (min-width: 43rem) {
-    .page-toolbar-start {
-      width: auto;
-      flex: 1 1 19rem;
-    }
-    .page-toolbar-search {
-      max-width: 16rem;
-    }
-    .page-toolbar-end {
-      width: auto;
-    }
-    .page-toolbar-primary {
-      margin-left: 0;
-    }
-  }
   @media (max-width: 47.99em) {
+    .kpi-cell {
+      padding: 10px 12px;
+      gap: 2px;
+    }
+    .chart-stamps {
+      padding: 6px var(--native-panel-pad) 12px;
+      gap: 6px;
+    }
+    .chart-stat dd {
+      font-size: var(--native-label);
+    }
+    .mantine-Button-root {
+      padding-inline: 11px;
+    }
+    .mantine-SegmentedControl-label {
+      padding-inline: 9px;
+      font-size: var(--native-caption);
+    }
+    .mantine-Notification-root {
+      padding: 8px 10px 8px 12px;
+    }
+    .mantine-Notification-description {
+      font-size: var(--native-label);
+    }
+    .mantine-Badge-root {
+      min-height: 17px;
+      padding-inline: 5px;
+      font-size: 11px;
+    }
+    .mantine-Menu-item,
+    .mantine-Combobox-option {
+      min-height: 38px;
+    }
+
+    /* Dialogs become bottom sheets. */
     .app-modal-viewport {
       align-items: flex-end;
       padding: max(10px, var(--safe-area-top))
@@ -44,33 +43,34 @@
     .app-modal-content {
       width: 100%;
       flex-basis: 100%;
+      border-width: 0;
       border-radius: var(--native-radius-hero) var(--native-radius-hero) 0 0;
     }
     .app-modal-header {
-      position: relative;
-      padding-top: 18px;
-      gap: 8px;
+      padding: 14px 10px 12px 16px;
     }
-    .app-modal-header::before {
-      content: "";
-      position: absolute;
-      top: 6px;
-      left: 50%;
-      width: 36px;
-      height: 5px;
-      border-radius: var(--native-radius-full);
-      background: var(--native-ink-3);
-      transform: translateX(-50%);
+    .app-modal-body {
+      padding: 2px 16px 16px;
     }
     .app-modal-content:not(:has(.app-modal-footer)) .app-modal-body {
-      padding-bottom: calc(var(--native-panel-pad) + var(--safe-area-bottom));
+      padding-bottom: calc(16px + var(--safe-area-bottom));
     }
     .app-modal-footer {
-      padding-bottom: calc(12px + var(--safe-area-bottom));
+      padding: 10px 16px calc(10px + var(--safe-area-bottom));
     }
     .app-modal-footer > button {
       flex: 1 1 auto;
-      min-height: var(--native-control);
+      min-height: 38px;
+    }
+    .form-section {
+      gap: 11px;
+    }
+    .form-section + .form-section {
+      margin-top: 16px;
+      padding-top: 14px;
+    }
+    .form-section-body {
+      gap: 12px;
     }
     .settings-card
       .settings-row:has(
@@ -79,69 +79,46 @@
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 12px;
     }
-    .app-mobile-dock {
-      isolation: isolate;
+  }
+
+  /* Small controls keep their look on touch screens but accept a wider tap. */
+  @media (pointer: coarse) {
+    .mantine-ActionIcon-root,
+    .drag-handle,
+    .mantine-Checkbox-inner {
+      position: relative;
     }
-    .app-mobile-dock::before {
+    .mantine-ActionIcon-root::after,
+    .drag-handle::after {
       content: "";
       position: absolute;
-      inset: -20px calc(-1 * var(--native-tab-offset))
-        calc(-1 * (var(--native-tab-offset) + var(--safe-area-bottom)));
-      background: linear-gradient(transparent, var(--native-canvas));
-      pointer-events: none;
-      z-index: -1;
+      inset: -6px -2px;
+    }
+    .mantine-Checkbox-input {
+      touch-action: manipulation;
     }
   }
-  @media (pointer: coarse) {
-    .mantine-Button-root,
-    .mantine-ActionIcon-root,
-    .mantine-CloseButton-root,
-    .mantine-Burger-root {
-      min-height: 44px;
-    }
-    .mantine-ActionIcon-root,
-    .mantine-CloseButton-root,
-    .mantine-Burger-root {
-      min-width: 44px;
-    }
-    .mantine-Menu-item,
-    .mantine-Combobox-option {
-      min-height: 44px;
-    }
-    .mantine-Checkbox-body,
-    .mantine-Radio-body,
-    .mantine-Switch-body {
-      min-height: 44px;
-      align-items: center;
-    }
-  }
+
   @media (max-width: 63.99em) and (pointer: coarse) {
-    /* Keep Safari from zooming the page when a small form field gets focus. */
-    .mantine-Input-input,
-    .mantine-PillsInput-field {
-      font-size: max(16px, var(--input-fz, 16px)) !important;
-    }
-    .mantine-Input-input {
-      min-height: 44px;
-    }
     .mantine-Combobox-dropdown,
     .mantine-Menu-dropdown {
-      max-width: calc(100vw - 24px);
+      max-width: calc(100vw - 20px);
     }
     .mantine-Combobox-option {
       overflow-wrap: anywhere;
     }
     .mantine-Notifications-root {
-      right: max(12px, env(safe-area-inset-right));
-      left: max(12px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
+      left: max(10px, env(safe-area-inset-left));
       width: auto;
       max-width: none;
     }
+    /* Toasts open below the header so the title and account stay reachable. */
     .mantine-Notifications-root[data-position^="top"] {
-      top: max(12px, var(--safe-area-top));
+      top: calc(var(--safe-area-top) + var(--native-header) + 4px);
     }
     .mantine-Notifications-root[data-position^="bottom"] {
-      bottom: max(12px, var(--safe-area-bottom), var(--app-dock-clearance));
+      bottom: max(10px, var(--safe-area-bottom), var(--app-dock-clearance));
     }
   }
 }

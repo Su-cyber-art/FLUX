@@ -1,6 +1,8 @@
 import type { BatchOperationFailure, ForwardApiItem } from "@/api/types";
 
 import {
+  ArrowDown,
+  ArrowUp,
   ChevronDown,
   Copy,
   Ellipsis,
@@ -21,8 +23,10 @@ import {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+import { LineBadge } from "@/components/line-badge";
 import { Card } from "@/components/ui/card";
 import { type SemanticColor } from "@/components/ui/shared";
+import { lineStyle } from "@/lib/line-color";
 import { addressPreview } from "@/pages/forward/address";
 
 export interface Forward {
@@ -603,14 +607,7 @@ const useSortableStyle = (id: number | string) => {
   return { ...sortable, style };
 };
 
-/** Status dot tone; the neutral tone falls back to the default gray dot. */
-const statusDotTone = (tone: SemanticColor) =>
-  tone === "default" ? undefined : tone;
-
-/**
- * First address in mono with "+N"; a click copies it or lists all addresses.
- * No chip: the copy affordance appears on hover.
- */
+/** First address with "+N"; a click copies it or lists all addresses. */
 export const AddressPill = ({
   addressString,
   port,
@@ -645,28 +642,68 @@ export const AddressPill = ({
   );
 };
 
+/** Entry and target drawn as two stops on the tunnel's line. */
+const RuleRoute = ({
+  forward,
+  onAddresses,
+}: {
+  forward: Forward;
+  onAddresses: ForwardItemHandlers["onAddresses"];
+}) => (
+  <div
+    className="forward-route"
+    data-idle={!forward.serviceRunning || undefined}
+  >
+    <div className="forward-stop">
+      <span className="sr-only">入口</span>
+      <AddressPill
+        addressString={forward.inIp}
+        port={forward.inPort}
+        title="入口地址"
+        onAddresses={onAddresses}
+      />
+    </div>
+    <div className="forward-stop">
+      <span className="sr-only">目标</span>
+      <AddressPill
+        addressString={forward.remoteAddr}
+        port={null}
+        title="目标地址"
+        onAddresses={onAddresses}
+      />
+    </div>
+  </div>
+);
+
 const FlowSummary = ({
   forward,
   formatFlow,
-  align = "start",
 }: {
   forward: Forward;
   formatFlow: ForwardItemHandlers["formatFlow"];
-  align?: "start" | "end";
 }) => {
   const shared =
     !hasForwardFlow(forward) && (forward.federationShareFlow || 0) > 0;
 
   return (
-    <div className="forward-flow" data-align={align}>
-      <p className="forward-flow-total">
+    <div className="forward-flow">
+      <span className="forward-flow-total">
         {formatFlow(getForwardDisplayFlow(forward))}
-      </p>
-      <p className="forward-flow-detail">
-        {shared
-          ? "面板共享流量"
-          : `↑ ${formatFlow(forward.inFlow || 0)} · ↓ ${formatFlow(forward.outFlow || 0)}`}
-      </p>
+      </span>
+      {shared ? (
+        <span className="forward-flow-detail">面板共享流量</span>
+      ) : (
+        <span className="forward-flow-detail">
+          <span className="flow-figure" data-dir="in" title="上传">
+            <ArrowUp aria-hidden size={11} />
+            {formatFlow(forward.inFlow || 0)}
+          </span>
+          <span className="flow-figure" data-dir="out" title="下载">
+            <ArrowDown aria-hidden size={11} />
+            {formatFlow(forward.outFlow || 0)}
+          </span>
+        </span>
+      )}
     </div>
   );
 };
@@ -685,7 +722,6 @@ const ServiceSwitch = ({
       <Switch
         aria-label={forward.serviceRunning ? "暂停规则" : "启用规则"}
         checked={forward.serviceRunning}
-        color="teal"
         disabled={forward.status !== 1 && forward.status !== 0}
         size="xs"
         onChange={() => onToggleService(forward)}
@@ -701,13 +737,12 @@ const ForwardActions = ({
   forward: Forward;
   handlers: ForwardItemHandlers;
 }) => (
-  <>
+  <div className="forward-actions">
     <Tooltip label="编辑">
       <ActionIcon
         aria-label="编辑规则"
-        className="forward-action"
+        className="forward-action-inline"
         color="gray"
-        size="md"
         variant="subtle"
         onClick={() => handlers.onEdit(forward)}
       >
@@ -717,28 +752,34 @@ const ForwardActions = ({
     <Tooltip label="诊断">
       <ActionIcon
         aria-label="诊断规则"
-        className="forward-action"
+        className="forward-action-inline"
         color="gray"
-        size="md"
         variant="subtle"
         onClick={() => handlers.onDiagnose(forward)}
       >
         <Stethoscope size={15} />
       </ActionIcon>
     </Tooltip>
-    <Menu withinPortal position="bottom-end" shadow="md" width={160}>
+    <Menu withinPortal position="bottom-end" width={160}>
       <Menu.Target>
-        <ActionIcon
-          aria-label="更多操作"
-          className="forward-action"
-          color="gray"
-          size="md"
-          variant="subtle"
-        >
-          <Ellipsis size={15} />
+        <ActionIcon aria-label="更多操作" color="gray" variant="subtle">
+          <Ellipsis size={16} />
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
+        {/* Narrow lists hide the inline buttons, so the menu repeats them. */}
+        <Menu.Item
+          leftSection={<SquarePen size={14} />}
+          onClick={() => handlers.onEdit(forward)}
+        >
+          编辑规则
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<Stethoscope size={14} />}
+          onClick={() => handlers.onDiagnose(forward)}
+        >
+          诊断链路
+        </Menu.Item>
         <Menu.Item
           disabled={!hasForwardFlow(forward)}
           leftSection={<RotateCcw size={14} />}
@@ -756,13 +797,13 @@ const ForwardActions = ({
         </Menu.Item>
       </Menu.Dropdown>
     </Menu>
-  </>
+  </div>
 );
 
 const DragHandle = (props: React.HTMLAttributes<HTMLButtonElement>) => (
   <button
     aria-label="拖拽排序"
-    className="forward-drag-handle"
+    className="drag-handle"
     title="拖拽排序"
     type="button"
     {...props}
@@ -771,7 +812,42 @@ const DragHandle = (props: React.HTMLAttributes<HTMLButtonElement>) => (
   </button>
 );
 
-/** Column labels for the responsive rule list (shown once the list is wide enough). */
+const RuleTitle = ({
+  forward,
+  handlers,
+}: {
+  forward: Forward;
+  handlers: ForwardItemHandlers;
+}) => {
+  const { tone, text } = forwardStatus(forward);
+
+  return (
+    <>
+      <span className="status-dot" data-tone={tone} title={text}>
+        <span className="sr-only">{text}</span>
+      </span>
+      <button
+        className="forward-title"
+        title={`复制规则名：${forward.name}`}
+        type="button"
+        onClick={() => handlers.onCopyName(forward.name)}
+      >
+        {forward.name}
+      </button>
+      {/* Healthy rules keep to the dot; anything else says what is wrong. */}
+      {tone !== "success" && (
+        <span aria-hidden className="forward-state" data-tone={tone}>
+          {text}
+        </span>
+      )}
+      <span className="forward-strategy" title="负载策略">
+        {handlers.getStrategyDisplay(forward.strategy).text}
+      </span>
+    </>
+  );
+};
+
+/** Column labels for the ungrouped rule list (shown once the list is wide enough). */
 export const ForwardListHeader = ({
   isAllSelected,
   isIndeterminate,
@@ -782,21 +858,14 @@ export const ForwardListHeader = ({
   onToggleAll: (selected: boolean) => void;
 }) => (
   <div className="forward-list-head" role="presentation">
-    <div className="forward-row-lead">
-      <Checkbox
-        aria-label="全选"
-        checked={isAllSelected}
-        indeterminate={isIndeterminate}
-        size="xs"
-        onChange={(event) => onToggleAll(event.currentTarget.checked)}
-      />
-    </div>
-    <div className="forward-row-name">规则</div>
-    <div className="forward-row-in">入口</div>
-    <div className="forward-row-out">目标</div>
-    <div className="forward-row-flow">流量</div>
-    <div className="forward-row-status">状态</div>
-    <div className="forward-row-actions">操作</div>
+    <Checkbox
+      aria-label="全选"
+      checked={isAllSelected}
+      indeterminate={isIndeterminate}
+      size="xs"
+      onChange={(event) => onToggleAll(event.currentTarget.checked)}
+    />
+    <span>全部规则</span>
   </div>
 );
 
@@ -813,9 +882,6 @@ export const SortableForwardRow = ({
 }) => {
   const { attributes, listeners, setNodeRef, isDragging, style } =
     useSortableStyle(forward.id);
-  const strategy = handlers.getStrategyDisplay(forward.strategy);
-  const status = forwardStatus(forward);
-  const ratio = normalizeTunnelTrafficRatio(forward.tunnelTrafficRatio);
 
   return (
     <div
@@ -823,7 +889,7 @@ export const SortableForwardRow = ({
       className="forward-row"
       data-dragging={isDragging || undefined}
       data-selected={selected || undefined}
-      style={style}
+      style={{ ...lineStyle(forward.tunnelId), ...style }}
     >
       <div className="forward-row-lead">
         <Checkbox
@@ -837,62 +903,20 @@ export const SortableForwardRow = ({
         <DragHandle {...attributes} {...listeners} />
       </div>
       <div className="forward-row-name">
-        <button
-          className="forward-title"
-          title="复制规则名"
-          type="button"
-          onClick={() => handlers.onCopyName(forward.name)}
-        >
-          {forward.name}
-        </button>
-        <p className="forward-meta">
-          <span>{strategy.text}</span>
-          {showTunnel && (
-            <>
-              <span aria-hidden className="forward-meta-sep">
-                ·
-              </span>
-              <span className="truncate">
-                {forward.tunnelName}
-                {ratio !== 1 ? ` ${formatTunnelTrafficRatio(ratio)}` : ""}
-              </span>
-            </>
-          )}
-        </p>
+        {showTunnel && <LineBadge tunnelId={forward.tunnelId} />}
+        <RuleTitle forward={forward} handlers={handlers} />
       </div>
-      <div className="forward-row-in">
-        <span className="forward-row-label">入口</span>
-        <AddressPill
-          addressString={forward.inIp}
-          port={forward.inPort}
-          title="入口地址"
-          onAddresses={handlers.onAddresses}
-        />
-      </div>
-      <div className="forward-row-out">
-        <span className="forward-row-label">目标</span>
-        <AddressPill
-          addressString={forward.remoteAddr}
-          port={null}
-          title="目标地址"
-          onAddresses={handlers.onAddresses}
-        />
+      <div className="forward-row-route">
+        <RuleRoute forward={forward} onAddresses={handlers.onAddresses} />
       </div>
       <div className="forward-row-flow">
-        <FlowSummary
-          align="end"
-          formatFlow={handlers.formatFlow}
-          forward={forward}
-        />
+        <FlowSummary formatFlow={handlers.formatFlow} forward={forward} />
       </div>
-      <div className="forward-row-status">
+      <div className="forward-row-switch">
         <ServiceSwitch
           forward={forward}
           onToggleService={handlers.onToggleService}
         />
-        <span className="forward-state" data-tone={statusDotTone(status.tone)}>
-          {status.text}
-        </span>
       </div>
       <div className="forward-row-actions">
         <ForwardActions forward={forward} handlers={handlers} />
@@ -911,101 +935,64 @@ export const ForwardCard = ({
   selected: boolean;
   dragListeners?: React.HTMLAttributes<HTMLButtonElement>;
   handlers: ForwardItemHandlers;
-}) => {
-  const strategy = handlers.getStrategyDisplay(forward.strategy);
-  const status = forwardStatus(forward);
-
-  return (
-    <Card className="forward-card" data-selected={selected || undefined}>
-      <div className="forward-card-head">
-        <Checkbox
-          aria-label={`选择 ${forward.name}`}
-          checked={selected}
-          className="forward-card-check"
-          size="xs"
-          onChange={({ currentTarget: { checked: checked } }) =>
-            handlers.onSelect(forward.id, checked)
-          }
-        />
-        <div className="min-w-0 flex-1">
-          <button
-            className="forward-title"
-            title={`复制规则名：${forward.name}`}
-            type="button"
-            onClick={() => handlers.onCopyName(forward.name)}
-          >
-            {forward.name}
-          </button>
-          <p className="forward-meta">
-            <span className="status-dot" data-tone={statusDotTone(status.tone)}>
-              {status.text}
-            </span>
-            <span aria-hidden className="forward-meta-sep">
-              ·
-            </span>
-            <span>{strategy.text}</span>
-          </p>
-        </div>
-        <div className="forward-card-controls">
-          <ServiceSwitch
-            forward={forward}
-            onToggleService={handlers.onToggleService}
-          />
-          {dragListeners && <DragHandle {...dragListeners} />}
-        </div>
+}) => (
+  <Card
+    className="forward-card"
+    data-selected={selected || undefined}
+    style={lineStyle(forward.tunnelId)}
+  >
+    <div className="forward-card-head">
+      <Checkbox
+        aria-label={`选择 ${forward.name}`}
+        checked={selected}
+        size="xs"
+        onChange={({ currentTarget: { checked: checked } }) =>
+          handlers.onSelect(forward.id, checked)
+        }
+      />
+      <div className="forward-card-title">
+        <RuleTitle forward={forward} handlers={handlers} />
       </div>
-
-      <dl className="forward-card-route">
-        <div>
-          <dt>入口</dt>
-          <dd>
-            <AddressPill
-              addressString={forward.inIp}
-              port={forward.inPort}
-              title="入口地址"
-              onAddresses={handlers.onAddresses}
-            />
-          </dd>
-        </div>
-        <div>
-          <dt>目标</dt>
-          <dd>
-            <AddressPill
-              addressString={forward.remoteAddr}
-              port={null}
-              title="目标地址"
-              onAddresses={handlers.onAddresses}
-            />
-          </dd>
-        </div>
-      </dl>
-
-      <div className="forward-card-foot">
-        <FlowSummary formatFlow={handlers.formatFlow} forward={forward} />
-        <div className="forward-card-actions">
-          <ForwardActions forward={forward} handlers={handlers} />
-        </div>
-      </div>
-    </Card>
-  );
-};
+      <ServiceSwitch
+        forward={forward}
+        onToggleService={handlers.onToggleService}
+      />
+      {dragListeners && <DragHandle {...dragListeners} />}
+    </div>
+    <RuleRoute forward={forward} onAddresses={handlers.onAddresses} />
+    <div className="forward-card-foot">
+      <FlowSummary formatFlow={handlers.formatFlow} forward={forward} />
+      <ForwardActions forward={forward} handlers={handlers} />
+    </div>
+  </Card>
+);
 
 export const SortableTunnelGroupContainer = ({
   groupUserId,
   tunnel,
   collapsed,
+  selection,
+  view,
   onToggleCollapsed,
   children,
 }: {
   groupUserId: number;
   tunnel: ForwardTunnelGroup;
   collapsed: boolean;
+  /** Select-all state for the rules in this group. */
+  selection: {
+    checked: boolean;
+    indeterminate: boolean;
+    onToggle: (selected: boolean) => void;
+  };
+  view: "grid" | "list";
   onToggleCollapsed: () => void;
   children: React.ReactNode;
 }) => {
   const { attributes, listeners, setNodeRef, isDragging, style } =
     useSortableStyle(buildTunnelGroupSortableId(groupUserId, tunnel.tunnelKey));
   const ratio = normalizeTunnelTrafficRatio(tunnel.tunnelTrafficRatio);
+  const tunnelId = tunnel.items[0]?.tunnelId;
 
   return (
     <section
@@ -1013,27 +1000,40 @@ export const SortableTunnelGroupContainer = ({
       className="forward-group"
       data-collapsed={collapsed || undefined}
       data-dragging={isDragging || undefined}
+      data-view={view}
       style={style}
     >
       <div className="forward-group-head">
+        <Checkbox
+          aria-label={`全选 ${tunnel.tunnelName} 的规则`}
+          checked={selection.checked}
+          indeterminate={selection.indeterminate}
+          size="xs"
+          onChange={(event) => selection.onToggle(event.currentTarget.checked)}
+        />
         <button
           aria-expanded={!collapsed}
           className="forward-group-toggle"
           type="button"
           onClick={onToggleCollapsed}
         >
-          <ChevronDown className="forward-group-chevron" size={14} />
+          <LineBadge tunnelId={tunnelId} />
           <span className="forward-group-name">{tunnel.tunnelName}</span>
           {ratio !== 1 && (
-            <Badge color="teal" size="xs" title="流量倍率" variant="light">
+            <Badge color="gray" size="xs" title="流量倍率" variant="light">
               {formatTunnelTrafficRatio(ratio)}
             </Badge>
           )}
           <span className="forward-group-count">{tunnel.items.length} 条</span>
+          <ChevronDown
+            aria-hidden
+            className="forward-group-chevron"
+            size={15}
+          />
         </button>
         <button
           aria-label="拖拽分组排序"
-          className="forward-drag-handle"
+          className="drag-handle"
           title="拖拽分组排序"
           type="button"
           {...attributes}

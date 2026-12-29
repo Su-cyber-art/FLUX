@@ -52,7 +52,7 @@ export function KpiCell({
   className,
 }: KpiCellProps) {
   return (
-    <div className={cn("kpi-cell native-glass", className)}>
+    <div className={cn("kpi-cell", className)}>
       <div className="kpi-label">
         <span>{label}</span>
         {aside && <span className="kpi-label-aside">{aside}</span>}

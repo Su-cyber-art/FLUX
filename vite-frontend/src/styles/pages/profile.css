@@ -11,12 +11,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 14px;
-    min-height: 84px;
-    background-image: linear-gradient(
-      105deg,
-      var(--primary-soft),
-      transparent 70%
-    );
+    min-height: 72px;
     padding: 16px var(--native-panel-pad);
   }
   .profile-avatar {
@@ -24,14 +19,13 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 999px;
     background: var(--native-tint);
     color: var(--native-action-ink);
     font-size: var(--native-body);
     font-weight: 600;
-    letter-spacing: 0.02em;
   }
   .profile-shortcuts {
     display: grid;
@@ -44,7 +38,7 @@
     min-width: 0;
     min-height: var(--native-row-two-line);
     padding: 11px var(--native-panel-pad);
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
     background: transparent;
     transition: background-color var(--duration-fast) ease;
   }
@@ -66,18 +60,25 @@
       border-top: 0;
     }
     .profile-shortcut:nth-child(even) {
-      border-left: 0.5px solid var(--native-hairline);
+      border-left: 1px solid var(--native-hairline);
     }
   }
   @media (max-width: 47.99em) {
     .profile-account {
-      padding: 14px 16px;
+      min-height: 68px;
+      padding: 11px 13px;
+      gap: 10px 12px;
+    }
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
     }
     .profile-logout {
       width: 100%;
     }
     .profile-shortcut {
-      padding: 11px 16px;
+      padding: 9px 13px;
+      gap: 10px;
     }
   }
 }

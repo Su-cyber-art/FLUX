@@ -32,8 +32,8 @@
   .code-block {
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--native-well);
+    border-radius: 10px;
+    background: var(--content2);
   }
   .code-block-head {
     display: flex;
@@ -41,7 +41,7 @@
     justify-content: space-between;
     gap: 8px;
     padding: 4px 6px 4px 14px;
-    border-bottom: 0.5px solid var(--native-hairline);
+    border-bottom: 1px solid var(--native-hairline);
     font-size: var(--native-caption);
     color: var(--native-ink-2);
   }
@@ -49,14 +49,14 @@
     color: var(--native-ink);
   }
   .code-block-head .mantine-Button-root:hover {
-    background: var(--native-glass);
+    background: var(--native-surface);
   }
   .code-block pre {
     margin: 0;
     max-height: 260px;
     overflow: auto;
     padding: 14px;
-    font: 12.5px/1.7 var(--mantine-font-family-monospace);
+    font: 12px/1.7 var(--mantine-font-family-monospace);
     color: var(--native-ink);
     white-space: pre-wrap;
     word-break: break-all;
@@ -67,41 +67,37 @@
   .node-name {
     min-width: 0;
     overflow: hidden;
+    color: var(--native-ink);
     font-size: var(--native-body);
     font-weight: 600;
-    line-height: 1.35;
-    color: var(--foreground);
+    line-height: 1.4;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .node-address {
     display: flex;
     align-items: baseline;
-    gap: 6px;
     min-width: 0;
-    margin: 2px 0 0;
+    margin: 0;
     overflow: hidden;
+    color: var(--native-ink-2);
     font-size: var(--native-caption);
-    line-height: 1.5;
-    color: var(--default-500);
     white-space: nowrap;
   }
   .node-address .mono-value {
     min-width: 0;
     overflow: hidden;
-    font-size: var(--native-caption);
-    color: var(--default-500);
+    color: inherit;
+    font-size: inherit;
     text-overflow: ellipsis;
   }
   .node-version {
     flex: none;
-    font-size: var(--native-caption);
-    color: var(--default-400);
+    color: var(--native-ink-3);
   }
   .node-version::before {
     content: "·";
-    margin-right: 6px;
-    color: var(--default-400);
+    margin-inline: 5px;
   }
   .node-tags {
     display: flex;
@@ -112,52 +108,10 @@
   .node-remark {
     min-width: 0;
     overflow: hidden;
+    color: var(--native-ink-2);
     font-size: var(--native-caption);
-    color: var(--default-500);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .node-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2px;
-  }
-  .node-actions .mantine-ActionIcon-root {
-    color: var(--default-500);
-  }
-  .node-actions
-    .mantine-ActionIcon-root:where(:not(:disabled, [data-disabled])):hover {
-    color: var(--foreground);
-  }
-  .node-drag-handle {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 24px;
-    margin: -2px -6px 0 0;
-    border-radius: var(--native-radius-ribbon);
-    color: var(--default-400);
-    cursor: grab;
-    touch-action: none;
-    opacity: 0.7;
-    transition:
-      background-color var(--duration-fast) ease,
-      color var(--duration-fast) ease,
-      opacity var(--duration-fast) ease;
-  }
-  .node-card:hover .node-drag-handle,
-  .node-drag-handle:focus-visible {
-    opacity: 1;
-  }
-  .node-drag-handle:hover {
-    color: var(--default-600);
-    background: var(--default-soft);
-  }
-  .node-drag-handle:active {
-    cursor: grabbing;
   }
   .node-pending {
     display: flex;
@@ -166,11 +120,6 @@
     margin: 0;
     font-size: var(--native-caption);
     color: var(--default-400);
-  }
-  .node-card .node-pending {
-    padding: 10px 12px;
-    background: var(--content2);
-    border-radius: var(--native-radius-ribbon);
   }
   .node-pending::before {
     content: "";
@@ -196,7 +145,6 @@
   .node-sync-error {
     margin: 0;
     padding: 6px 10px;
-    border: 1px solid var(--warning-line);
     border-radius: var(--native-radius-ribbon);
     background: var(--warning-soft);
     font-size: var(--native-caption);
@@ -204,70 +152,69 @@
   }
 
   /* --- Metrics --- */
-  .node-metric {
-    min-width: 0;
-  }
-  .node-metric-line {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 4px;
-    font-size: var(--native-caption);
-    line-height: 1.4;
-  }
-  .node-metric-label {
-    color: var(--default-500);
-  }
-  .node-metric-value {
-    font-weight: 550;
-    font-variant-numeric: tabular-nums;
-    color: var(--foreground);
-  }
-  .node-metric-pair {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px 10px;
-    font-size: var(--native-caption);
-    font-variant-numeric: tabular-nums;
-    color: var(--default-700);
-    white-space: nowrap;
-  }
-  .node-metric-pair > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-  }
   .node-metric-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 16px;
+    gap: 5px 18px;
+    color: var(--native-ink-2);
+    font-size: var(--native-caption);
+  }
+  .node-metric {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .node-metric-label {
+    flex: none;
+    width: 26px;
+    color: var(--native-ink-2);
+  }
+  .node-metric-value {
+    flex: none;
+    min-width: 30px;
+    color: var(--native-ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .node-flow-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    min-width: 0;
+    color: var(--native-ink);
   }
   .node-metric-foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 12px;
-    margin: 8px 0 0;
-    font-size: var(--native-caption);
+    grid-column: 1 / -1;
+    gap: 0 14px;
+    margin: 0;
+    color: var(--native-ink-2);
     font-variant-numeric: tabular-nums;
-    color: var(--default-400);
   }
-  .node-upgrade .node-metric-line {
+  /* Two throughput columns only fit once the card is wide enough. */
+  @container node-card (max-width: 430px) {
+    .node-metric:nth-child(n + 3) {
+      grid-column: 1 / -1;
+    }
+  }
+  .node-upgrade {
     font-size: var(--native-caption);
   }
 
   /* --- Card view --- */
   .node-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
     gap: var(--native-panel-gap);
   }
   .node-card {
-    border-radius: var(--native-radius-tile);
-    gap: 10px;
+    container: node-card / inline-size;
     height: 100%;
-    padding: 16px var(--native-panel-pad) 0;
+    gap: 10px;
+    padding: 12px 10px 7px var(--native-panel-pad);
   }
   .node-card-head {
     display: flex;
@@ -278,10 +225,15 @@
   .node-card-foot {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    margin: auto -8px 0;
-    padding: 6px 4px 6px 8px;
-    border-top: 0.5px solid var(--native-hairline);
+    gap: 8px;
+    min-height: 28px;
+    margin-top: auto;
+  }
+  @media (max-width: 47.99em) {
+    .node-card {
+      gap: 7px;
+      padding-block: 10px 4px;
+    }
   }
 
   /* --- Remote node usage --- */
@@ -338,7 +290,7 @@
     padding: 5px 10px;
   }
   .node-remote-bindings li + li {
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
   }
 
   /* --- List view: data table that stacks when narrow --- */
@@ -365,16 +317,7 @@
     transition: background-color var(--duration-fast) ease;
   }
   .node-row + .node-row {
-    background-image: linear-gradient(
-      var(--native-hairline),
-      var(--native-hairline)
-    );
-    background-size: calc(100% - var(--native-list-inset)) 0.5px;
-    background-position: right top;
-    background-repeat: no-repeat;
-  }
-  .node-row:hover {
-    background: var(--content2);
+    border-top: 1px solid var(--native-hairline);
   }
   .node-row[data-selected] {
     background: var(--primary-soft);
@@ -391,11 +334,7 @@
     min-width: 0;
   }
   .node-row .node-name {
-    font-size: var(--native-label);
-    font-weight: 550;
-  }
-  .node-row .node-address {
-    margin-top: 0;
+    font-weight: 500;
   }
   .node-cell-status {
     grid-area: status;
@@ -434,11 +373,6 @@
     min-width: 0;
     font-size: var(--native-caption);
   }
-  .node-inline-meter .node-metric-value {
-    flex: none;
-    width: 2.6em;
-    text-align: right;
-  }
   @container node-list (min-width: 880px) {
     .node-list-head,
     .node-row {
@@ -460,7 +394,7 @@
       font-size: var(--native-caption);
       font-weight: 500;
       color: var(--default-500);
-      border-bottom: 0.5px solid var(--native-hairline);
+      border-bottom: 1px solid var(--native-hairline);
     }
     .node-list-head > div {
       white-space: nowrap;
@@ -514,7 +448,7 @@
     padding: 6px 12px;
   }
   .node-protocol-list li + li {
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
   }
   .node-protocol-list[data-disabled] {
     opacity: 0.7;

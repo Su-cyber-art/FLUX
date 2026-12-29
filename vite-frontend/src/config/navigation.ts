@@ -48,6 +48,7 @@ export const navigation = [
   {
     path: "/node",
     title: "节点管理",
+    mobileLabel: "节点",
     description: "管理本地与远程节点，查看连接和部署状态。",
     group: "网络服务",
     icon: Server,

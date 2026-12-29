@@ -21,7 +21,7 @@ export function PanelHead({
 }) {
   return (
     <div className="dash-panel-head">
-      <div className="flex min-w-0 items-baseline gap-2.5">
+      <div className="flex min-w-0 items-baseline gap-2">
         <h2 className="dash-panel-title shrink-0">
           {icon && <span className="self-center">{icon}</span>}
           {title}

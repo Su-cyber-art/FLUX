@@ -29,6 +29,7 @@
     }
   }
 
+  /* One flat surface with a hairline; nothing inside it gets a second box. */
   :where(.native-glass, .app-card, .app-surface, .app-quick-search) {
     background-color: var(--native-glass-fill);
     border: 1px solid var(--native-rim);
@@ -37,68 +38,45 @@
   :where(
     .app-modal-content,
     .app-batch-bar,
-    .app-mobile-tabs,
     .mantine-Menu-dropdown,
     .mantine-Popover-dropdown,
     .mantine-Combobox-dropdown,
     .mantine-Notification-root,
-    .recharts-default-tooltip,
-    .chart-tooltip
+    .recharts-default-tooltip
   ) {
-    background-color: var(--native-glass-fill);
+    background-color: var(--native-surface);
     border: 1px solid var(--native-rim);
-    box-shadow: var(--native-floating-shadow);
-    -webkit-backdrop-filter: var(--native-backdrop);
-    backdrop-filter: var(--native-backdrop);
-  }
-  .app-modal-content {
-    background-color: var(--native-glass-fallback);
-  }
-  .app-mobile-tabs {
-    background-color: var(--native-clear-fill);
     box-shadow: var(--native-floating-shadow);
   }
   .app-card:has(> .empty-state-icon) {
-    min-height: 240px;
+    min-height: 220px;
     justify-content: center;
   }
   .empty-state-icon.mantine-ThemeIcon-root[data-variant="light"]:not(
       [data-tone="danger"]
     ) {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
     background: var(--primary-soft);
-    color: var(--native-tint);
-  }
-  .forward-list-head,
-  .user-list-head,
-  .node-list-head,
-  .tunnel-list-head,
-  .dash-list-head,
-  .app-table thead,
-  .access-table-head,
-  .settings-card-head {
-    background-color: var(--content2);
-  }
-  .dash-row:hover {
-    background-color: var(--content2);
-  }
-  :is(.node-card, .tunnel-card, .user-card, .forward-card, .mon-tile) {
-    transition:
-      border-color var(--duration-fast),
-      box-shadow var(--duration-fast);
+    color: var(--primary-ink);
   }
   @media (hover: hover) {
-    :is(.node-card, .tunnel-card, .user-card, .forward-card, .mon-tile):hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 4px 14px
-        color-mix(in srgb, var(--native-ink) 5%, transparent);
+    :is(
+        .forward-row,
+        .node-row,
+        .tunnel-row,
+        .user-row,
+        .dash-row,
+        .access-list-row,
+        .access-table-row
+      ):hover {
+      background-color: var(--content2);
     }
   }
   .app-card,
   .app-surface {
     border-radius: var(--native-radius-panel);
-    corner-shape: superellipse(1.2);
   }
   .app-card {
     position: relative;
@@ -110,31 +88,55 @@
     align-items: baseline;
     gap: 8px;
     margin: 0 0 8px;
-    color: var(--native-ink-2);
-    font-size: var(--native-label);
+    color: var(--native-ink);
+    font-size: var(--native-body);
     font-weight: 600;
   }
   .section-label small {
+    color: var(--native-ink-2);
     font-size: var(--native-caption);
     font-weight: 400;
   }
 
+  /* ---------- Lines: tunnel plate, stops and the track between them ---------- */
+  .line-badge {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 5px;
+    border-radius: 6px;
+    /* A deeper step of the line color keeps white figures readable on it. */
+    background: color-mix(in oklab, var(--line), #000 16%);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .line-badge[data-muted] {
+    background: var(--native-well);
+    color: var(--native-ink-2);
+  }
+
+  /* Healthy items stay quiet: only the dot is colored. Problems color the words too. */
   .status-dot {
+    --status-color: var(--native-ink-3);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     color: var(--native-ink-2);
-    font-size: var(--native-label);
+    font-size: var(--native-caption);
     white-space: nowrap;
   }
-  .status-dot::before,
-  .badge-dot {
+  .status-dot::before {
     display: inline-block;
     flex: 0 0 auto;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--status-color, currentColor);
+    background: var(--status-color, var(--native-ink-3));
   }
   .status-dot::before {
     content: "";
@@ -142,33 +144,39 @@
   .status-dot[data-tone="success"] {
     --status-color: var(--native-success);
   }
-  .status-dot:not([data-tone])::before,
-  .status-dot[data-tone="default"]::before {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px currentColor;
-  }
-  .status-dot[data-tone="danger"]::before {
-    background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--native-error);
-    border-radius: 1px;
-  }
-  .status-dot[data-tone="warning"]::before {
-    border-radius: 1px;
-    transform: rotate(45deg);
+  .status-dot[data-tone="warning"] {
+    --status-color: var(--warning);
+    color: var(--warning-ink);
   }
   .status-dot[data-tone="danger"] {
     --status-color: var(--native-error);
-  }
-  .status-dot[data-tone="warning"] {
-    --status-color: var(--warning);
-    font-weight: 600;
+    color: var(--danger-ink);
+    font-weight: 500;
   }
   .mono-value {
+    font-family: inherit;
     color: var(--native-ink);
-    font-family: var(--native-mono);
-    font-size: var(--native-caption);
+    font-size: var(--native-label);
     font-variant-numeric: tabular-nums;
   }
+  .flow-figure {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .flow-figure svg {
+    flex: none;
+    stroke-width: 2.6;
+  }
+  .flow-figure[data-dir="in"] svg {
+    color: var(--flow-in);
+  }
+  .flow-figure[data-dir="out"] svg {
+    color: var(--flow-out);
+  }
+
   .app-table-scroll {
     width: 100%;
     min-width: 0;
@@ -188,22 +196,17 @@
   }
   .app-table th {
     font-size: var(--native-caption);
-    font-weight: 600;
+    font-weight: 400;
     white-space: nowrap;
   }
   .app-table td,
   .app-table th {
     height: var(--native-row);
     border-color: var(--native-hairline);
-    border-bottom-width: 0.5px;
   }
   .app-table tr:last-child td {
     border-bottom: 0;
   }
-  .app-table tbody tr:hover {
-    background-color: var(--content2);
-  }
-
   .app-modal-viewport {
     inset: var(--app-viewport-top, 0px) 0 auto;
     width: auto;
@@ -238,7 +241,7 @@
     align-items: center;
     min-width: 0;
     gap: 12px;
-    padding: 12px var(--native-panel-pad);
+    padding: 14px 14px 12px 20px;
     background: transparent;
   }
   .app-modal-header .mantine-Modal-title {
@@ -260,17 +263,22 @@
   }
   .app-modal-header .mantine-Modal-close {
     flex-shrink: 0;
-    width: var(--native-control);
-    height: var(--native-control);
-    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: var(--native-radius-ribbon);
+    background: transparent;
+    color: var(--native-ink-2);
+  }
+  .app-modal-header .mantine-Modal-close:hover {
     background: var(--native-well);
-    color: var(--native-ink);
   }
   .app-modal-body {
     flex: 1 1 auto;
     min-width: 0;
     min-height: 0;
-    padding: 0 var(--native-panel-pad) var(--native-panel-pad);
+    padding: 2px 20px 20px;
     overflow-y: auto;
     overflow-wrap: anywhere;
     overscroll-behavior: contain;
@@ -285,8 +293,8 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    padding: 12px var(--native-panel-pad);
-    border-top: 0.5px solid var(--native-hairline);
+    padding: 12px 20px;
+    border-top: 1px solid var(--native-hairline);
   }
 
   .form-section {
@@ -298,7 +306,7 @@
   .form-section + .form-section {
     margin-top: 20px;
     padding-top: 18px;
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
   }
   .form-section-head h3 {
     margin: 0;
@@ -326,54 +334,81 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
+    gap: 6px 10px;
     margin-bottom: var(--native-panel-gap);
-    padding: 6px 10px 6px 16px;
+    padding: 6px 6px 6px 14px;
     border-radius: var(--native-radius-tile);
-    animation: rise-in 250ms var(--ease-out) backwards;
+    animation: rise-in 220ms var(--ease-out) backwards;
   }
-  .page-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px 16px;
-    margin: -2px 0 18px;
-    font-size: var(--native-caption);
-    color: var(--default-500);
-  }
-  .page-summary strong {
-    font-weight: 600;
-    color: var(--foreground);
-  }
-  .page-summary .status-dot {
-    font-size: inherit;
-  }
+
+  /* ---------- List toolbar ---------- */
   .page-toolbar {
     container: page-toolbar / inline-size;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
     margin-bottom: var(--native-panel-gap);
   }
-  .page-toolbar-start,
-  .page-toolbar-end {
+  .page-toolbar-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    min-width: 0;
+  }
+  .page-toolbar-tabs {
+    flex: 1 0 100%;
+  }
+  .page-toolbar-tabs > .mantine-SegmentedControl-root {
     width: 100%;
+  }
+  .page-toolbar-row:not(:has(.page-toolbar-search)) .page-toolbar-tabs {
+    flex: 1 1 0;
   }
   .page-toolbar-search {
     flex: 1 1 0;
-    min-width: 9rem;
+    min-width: 7rem;
   }
-  .page-toolbar-primary {
-    margin-inline-start: auto;
+  /* Wide enough that it always starts a second line, next to the view switch. */
+  .page-toolbar-summary {
+    display: flex;
+    flex: 1 1 calc(100% - 92px);
+    flex-wrap: wrap;
+    order: 2;
+    align-items: center;
+    gap: 2px 12px;
+    min-width: 0;
+    color: var(--native-ink-2);
+    font-size: var(--native-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .page-toolbar-summary:empty {
+    display: none;
+  }
+  .page-toolbar-summary strong {
+    color: var(--native-ink);
+    font-weight: 600;
+  }
+  .page-toolbar-view {
+    order: 3;
+    margin-left: auto;
+  }
+  @container page-toolbar (min-width: 46rem) {
+    .page-toolbar-tabs {
+      flex: none;
+    }
+    .page-toolbar-tabs > .mantine-SegmentedControl-root {
+      width: auto;
+    }
+    .page-toolbar-search {
+      max-width: 15rem;
+    }
+    .page-toolbar-view {
+      order: 0;
+    }
+    .page-toolbar-summary {
+      flex: 1 0 100%;
+      padding-inline: 2px;
+    }
   }
 
+  /* ---------- Metric strip: one surface, hairlines between the cells ---------- */
   .kpi-group {
     min-width: 0;
     container-type: inline-size;
@@ -381,14 +416,18 @@
   .kpi-strip {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--native-panel-gap);
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--native-rim);
+    border-radius: var(--native-radius-panel);
+    background: var(--native-hairline) padding-box;
   }
   @container (min-width: 36rem) {
     .kpi-strip[data-columns="6"] {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  @container (min-width: 48rem) {
+  @container (min-width: 44rem) {
     .kpi-strip[data-columns="4"] {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -402,11 +441,10 @@
     container-type: inline-size;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
-    padding: 16px var(--native-panel-pad);
-    border-radius: var(--native-radius-tile);
-    corner-shape: superellipse(1.2);
+    padding: 12px var(--native-panel-pad);
+    background: var(--native-surface);
   }
   .kpi-label {
     display: flex;
@@ -414,23 +452,16 @@
     align-items: baseline;
     gap: 2px 6px;
     color: var(--native-ink-2);
-    font-size: var(--native-label);
-    font-weight: 500;
-    line-height: 1.25;
+    font-size: var(--native-caption);
+    line-height: 1.35;
   }
   .kpi-label > span:first-child {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-  }
-  .kpi-label svg,
-  .section-label svg {
-    color: var(--native-tint);
+    gap: 6px;
   }
   .kpi-label-aside {
     margin-inline-start: auto;
-    font-size: var(--native-caption);
-    font-weight: 500;
   }
   .kpi-value {
     display: flex;
@@ -443,14 +474,10 @@
   .kpi-value-main {
     min-width: 0;
     color: var(--native-ink);
-    font-size: var(
-      --kpi-figure-size,
-      clamp(25px, 31cqi, var(--native-tile-figure))
-    );
+    font-size: var(--kpi-figure-size, var(--native-tile-figure));
     font-variant-numeric: tabular-nums;
     font-weight: var(--native-figure-weight);
-    letter-spacing: -0.025em;
-    line-height: 1.08;
+    line-height: 1.15;
     overflow-wrap: anywhere;
   }
   .kpi-unit {
@@ -467,14 +494,10 @@
     font-size: var(--native-caption);
     line-height: 1.45;
   }
-  .kpi-caption .status-dot {
-    font-size: inherit;
-  }
   .kpi-duration {
-    --kpi-figure-size: 22px;
+    --kpi-figure-size: 19px;
   }
-  .chart-empty,
-  .monitor-chart-empty {
+  .chart-empty {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -498,7 +521,7 @@
     grid-auto-columns: minmax(0, 1fr);
     gap: 8px;
     margin: 0;
-    padding: 9px var(--native-panel-pad) 16px;
+    padding: 8px var(--native-panel-pad) 14px;
   }
   .chart-stat {
     min-width: 0;
@@ -519,7 +542,7 @@
     color: var(--native-ink);
     font-size: var(--native-body);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .chart-trace {
@@ -530,24 +553,8 @@
     border-radius: 2px;
     vertical-align: 0.08em;
   }
-  .chart-now-glow {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: chart-glow 2s ease-in-out infinite alternate;
-  }
-  @keyframes chart-glow {
-    to {
-      transform: scale(1.08);
-      opacity: 0.82;
-    }
-  }
-
-  .recharts-default-tooltip,
-  .chart-tooltip {
-    border-radius: var(--native-radius-tile);
-  }
-  .chart-tooltip {
-    padding: 8px 12px;
+  .recharts-default-tooltip {
+    border-radius: var(--native-radius-ribbon);
   }
   .recharts-wrapper {
     color: var(--native-ink-2);
@@ -594,86 +601,167 @@
     opacity: 0.7;
   }
   .mantine-Button-root {
-    --native-button-fill: var(--native-glass-fill);
+    --native-button-fill: var(--native-surface);
     --native-button-border: var(--native-rim);
     --native-button-ink: var(--native-ink);
+    height: auto;
     min-height: var(--native-control);
+    padding-inline: 13px;
+    border: 1px solid var(--native-button-border);
     border-radius: var(--native-radius-ribbon);
     background: var(--native-button-fill);
-    border: 0.5px solid var(--native-button-border);
     color: var(--native-button-ink);
     font-size: var(--native-label);
-    font-weight: 600;
+    font-weight: 500;
+  }
+  .mantine-Button-root[data-size="xs"] {
+    min-height: 28px;
+    padding-inline: 10px;
+    font-size: var(--native-caption);
+  }
+  .mantine-Button-root[data-variant="filled"] {
+    --native-button-fill: var(--button-bg, var(--native-tint));
+    --native-button-border: transparent;
+    --native-button-ink: var(--native-action-ink);
   }
   .mantine-Button-root[data-variant="subtle"] {
     --native-button-fill: transparent;
     --native-button-border: transparent;
   }
   .mantine-Button-root[data-variant="light"] {
-    --native-button-fill: var(--native-well);
+    --native-button-fill: var(--button-bg, var(--primary-soft));
     --native-button-border: transparent;
+    --native-button-ink: var(--button-color, var(--primary-ink));
   }
   .mantine-Button-root:hover:where(
       :not(:disabled, [data-disabled], [data-loading])
     ) {
-    background: var(--native-well);
+    background: var(--button-hover, var(--native-well));
     color: var(--native-button-ink);
+  }
+  .mantine-Button-root:is(
+      [data-variant="default"],
+      [data-variant="subtle"]
+    ):hover:where(:not(:disabled, [data-disabled], [data-loading])) {
+    background: var(--native-well);
   }
   .mantine-Button-root:where(:disabled, [data-disabled]) {
     --native-button-fill: var(--native-well);
     --native-button-border: transparent;
-    --native-button-ink: var(--native-ink-2);
+    --native-button-ink: var(--native-ink-3);
     color: var(--native-button-ink);
-    opacity: 0.64;
   }
-  .mantine-Button-root:is(
-      .page-toolbar-primary,
-      .native-primary,
-      .auth-card button[type="submit"],
-      .app-modal-footer > [data-variant="filled"]:last-child
-    ):where(:not(:disabled, [data-disabled])) {
-    --native-button-fill: var(--native-tint);
-    --native-button-border: transparent;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 15%),
-      var(--native-shadow);
-    --native-button-ink: var(--native-action-ink);
-    min-height: var(--native-primary-control);
-  }
-  .mantine-Button-root:is(
-      .page-toolbar-primary,
-      .native-primary,
-      .auth-card button[type="submit"],
-      .app-modal-footer > [data-variant="filled"]:last-child
-    ):hover:where(:not(:disabled, [data-disabled], [data-loading])) {
-    background: color-mix(
-      in srgb,
-      var(--native-tint) 88%,
-      var(--native-action-ink)
-    );
+  .mantine-Button-root.app-button-danger[data-variant="filled"]:where(
+      :not(:disabled, [data-disabled])
+    ) {
+    --native-button-ink: #fff;
   }
   .mantine-Button-root.app-button-danger:not([data-variant="filled"]):where(
       :not(:disabled, [data-disabled])
     ) {
-    --native-button-ink: var(--native-error);
+    --native-button-ink: var(--danger-ink);
+  }
+  /* Icon-only until there is room for the label. */
+  .toolbar-icon-button {
+    padding-inline: 8px;
+  }
+  .toolbar-icon-button .mantine-Button-section[data-position="left"] {
+    margin-inline-end: 0;
+  }
+  .toolbar-icon-button .toolbar-label {
+    display: none;
+  }
+  @media (min-width: 48em) {
+    .toolbar-icon-button {
+      padding-inline: 11px 13px;
+    }
+    .toolbar-icon-button .mantine-Button-section[data-position="left"] {
+      margin-inline-end: 7px;
+    }
+    .toolbar-icon-button .toolbar-label {
+      display: inline;
+    }
   }
   .mantine-ActionIcon-root {
     border-radius: var(--native-radius-ribbon);
   }
   .mantine-ActionIcon-root.app-toolbar-circle {
-    background: transparent;
     border-color: transparent;
-    color: var(--native-ink);
-  }
-  .mantine-ActionIcon-root.app-mobile-search {
-    border: 1px solid var(--native-rim);
-    border-radius: 50%;
-    background: var(--native-glass-fill);
-    box-shadow: var(--native-floating-shadow);
-    backdrop-filter: var(--native-backdrop);
+    background: transparent;
+    color: var(--native-ink-2);
   }
   .mantine-ActionIcon-root.app-toolbar-circle:hover {
     background: var(--native-well);
+    color: var(--native-ink);
+  }
+  /* Row actions stay in the background until the pointer reaches them. */
+  :is(
+    .forward-actions,
+    .node-actions,
+    .tunnel-actions,
+    .user-actions,
+    .access-actions
+  ) {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  :is(
+      .forward-actions,
+      .node-actions,
+      .tunnel-actions,
+      .user-actions,
+      .access-actions
+    )
+    .mantine-ActionIcon-root {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    background: transparent;
+    color: var(--native-ink-2);
+  }
+  :is(
+      .forward-actions,
+      .node-actions,
+      .tunnel-actions,
+      .user-actions,
+      .access-actions
+    )
+    .mantine-ActionIcon-root:where(:not(:disabled, [data-disabled])):hover {
+    background: var(--native-well);
+    color: var(--native-ink);
+  }
+  :is(
+      .forward-actions,
+      .node-actions,
+      .tunnel-actions,
+      .user-actions,
+      .access-actions
+    )
+    .mantine-ActionIcon-root:where(:disabled, [data-disabled]) {
+    color: var(--native-ink-3);
+    opacity: 0.55;
+  }
+  .drag-handle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--native-ink-3);
+    cursor: grab;
+    touch-action: none;
+  }
+  .drag-handle:hover {
+    background: var(--native-well);
+    color: var(--native-ink-2);
+  }
+  .drag-handle:active {
+    cursor: grabbing;
   }
 
   .mantine-InputWrapper-root {
@@ -687,7 +775,7 @@
     padding-inline-start: var(--input-padding-inline-start);
     border: 1px solid var(--border);
     border-radius: var(--native-radius-ribbon);
-    background: var(--native-glass-fill);
+    background: var(--native-surface);
     color: var(--native-ink);
     caret-color: var(--native-tint);
     font-size: var(--native-label);
@@ -703,7 +791,7 @@
     box-shadow: 0 0 0 3px var(--primary-soft);
   }
   .mantine-InputWrapper-error {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--native-error);
   }
   .mantine-InputWrapper-error::before {
@@ -731,29 +819,25 @@
   .mantine-InputWrapper-label {
     margin-bottom: 5px;
     color: var(--native-ink);
-    font-weight: 600;
+    font-weight: 500;
     font-size: var(--native-label);
   }
   .mantine-InputWrapper-description,
   .mantine-InputWrapper-error {
     font-size: var(--native-caption);
   }
-  .native-search .mantine-Input-input:not(:focus) {
-    box-shadow: var(--native-shadow);
-  }
-
   .mantine-Menu-dropdown,
   .mantine-Popover-dropdown,
   .mantine-Combobox-dropdown {
-    padding: 6px;
-    border-radius: var(--native-radius-tile);
+    padding: 5px;
+    border-radius: 11px;
   }
   .mantine-Menu-item,
   .mantine-Combobox-option {
     display: flex;
     align-items: center;
-    min-height: 38px;
-    padding: 7px 12px;
+    min-height: 34px;
+    padding: 6px 10px;
     border-radius: var(--native-radius-ribbon);
     font-size: var(--native-label);
   }
@@ -772,33 +856,46 @@
     font-family: var(--native-font);
   }
   .mantine-Badge-root {
-    min-height: 22px;
+    height: auto;
+    min-height: 19px;
+    padding-inline: 6px;
     border: 0;
-    border-radius: var(--native-radius-ribbon);
-    background: var(--native-well);
-    color: var(--native-ink-2);
-    font-size: var(--native-caption);
+    border-radius: 5px;
+    background: var(--badge-bg, var(--native-well));
+    color: var(--badge-color, var(--native-ink-2));
+    font-size: 11.5px;
     font-weight: 500;
     letter-spacing: 0;
   }
-  .mantine-Badge-root:has(.badge-dot) {
-    min-height: auto;
-    padding-inline: 0;
-    background: transparent;
-    font-size: var(--native-label);
-  }
   .mantine-ThemeIcon-root[data-variant="light"] {
-    background: transparent;
     border: 0;
-    color: var(--native-ink-2);
+    border-radius: 8px;
+    background: var(--tone-soft, var(--primary-soft));
+    color: var(--tone-ink, var(--primary-ink));
   }
-  .mantine-ThemeIcon-root[data-tone="primary"] {
-    background: var(--primary-soft);
-    color: var(--native-tint);
-    border-radius: 10px;
+  .mantine-ThemeIcon-root[data-tone="default"] {
+    --tone-soft: var(--native-well);
+    --tone-ink: var(--native-ink-2);
+  }
+  .mantine-ThemeIcon-root[data-tone="secondary"] {
+    --tone-soft: var(--secondary-soft);
+    --tone-ink: var(--secondary-ink);
+  }
+  .mantine-ThemeIcon-root[data-tone="success"] {
+    --tone-soft: var(--success-soft);
+    --tone-ink: var(--success-ink);
+  }
+  .mantine-ThemeIcon-root[data-tone="warning"] {
+    --tone-soft: var(--warning-soft);
+    --tone-ink: var(--warning-ink);
+  }
+  .mantine-ThemeIcon-root[data-tone="info"] {
+    --tone-soft: var(--info-soft);
+    --tone-ink: var(--info-ink);
   }
   .mantine-ThemeIcon-root[data-tone="danger"] {
-    color: var(--native-error);
+    --tone-soft: var(--danger-soft);
+    --tone-ink: var(--danger-ink);
   }
   .mantine-Skeleton-root[data-visible]::after {
     background-color: var(--native-well);
@@ -815,12 +912,22 @@
   }
   .mantine-Switch-input:checked:not(:disabled, [data-disabled])
     + .mantine-Switch-track {
-    background-color: var(--native-success);
+    background-color: var(--native-tint);
     border-color: transparent;
   }
-  .mantine-Switch-input:checked + .mantine-Switch-track .mantine-Switch-thumb {
-    background: var(--native-action-ink);
+  .mantine-Switch-thumb {
     border-color: transparent;
+    background: #fff;
+  }
+  .mantine-Switch-input:checked:not(:disabled, [data-disabled])
+    + .mantine-Switch-track
+    .mantine-Switch-thumb {
+    background: var(--native-action-ink);
+  }
+  .mantine-Checkbox-input {
+    border-color: var(--border-strong);
+    border-radius: 4px;
+    background: var(--native-surface);
   }
   .mantine-Checkbox-input:is(:checked, [data-indeterminate])
     + .mantine-Checkbox-icon,
@@ -834,28 +941,28 @@
   }
   .mantine-SegmentedControl-root {
     min-height: var(--native-control);
-    padding: 3px;
+    padding: 2px;
     border-radius: var(--native-radius-ribbon);
     background: var(--native-well);
   }
   .mantine-SegmentedControl-indicator {
-    border-radius: var(--native-radius-ribbon);
+    border-radius: 6px;
     background: var(--native-segment);
     box-shadow: var(--native-segment-shadow);
   }
   .mantine-SegmentedControl-label {
     display: grid;
     place-items: center;
-    min-height: calc(var(--native-control) - 6px);
-    padding-block: 4px;
-    border-radius: var(--native-radius-ribbon);
+    min-height: calc(var(--native-control) - 4px);
+    padding: 2px 11px;
+    border-radius: 6px;
     color: var(--native-ink-2);
-    font-size: var(--native-caption);
-    font-weight: 500;
+    font-size: var(--native-label);
+    font-weight: 400;
   }
   .mantine-SegmentedControl-label[data-active] {
     color: var(--native-ink);
-    font-weight: 600;
+    font-weight: 500;
   }
   .mantine-Tabs-list {
     gap: 4px;

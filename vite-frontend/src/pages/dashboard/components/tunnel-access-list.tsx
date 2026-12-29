@@ -1,5 +1,6 @@
 import { Network } from "lucide-react";
 
+import { LineBadge } from "@/components/line-badge";
 import { Card } from "@/components/ui/card";
 import { UsageBar } from "@/components/usage-meter";
 import { PanelHead } from "@/pages/dashboard/components/panel";
@@ -76,14 +77,12 @@ export function TunnelAccessList({
 
             return (
               <li key={tunnel.id} className="dash-row dash-tunnel-row">
+                <LineBadge tunnelId={tunnel.tunnelId} />
                 <div className="min-w-0">
                   <p className="dash-row-name" title={tunnel.tunnelName}>
-                    <Network aria-hidden size={18} />
                     {tunnel.tunnelName}
                   </p>
-                  <p className="dash-row-meta mt-0.5">
-                    ID {tunnel.id}
-                    {" · "}
+                  <p className="dash-row-meta" title={`权限 ID ${tunnel.id}`}>
                     {tunnel.tunnelFlow === 1 ? "单向计费" : "双向计费"}
                     {reset ? ` · ${reset}` : ""}
                   </p>

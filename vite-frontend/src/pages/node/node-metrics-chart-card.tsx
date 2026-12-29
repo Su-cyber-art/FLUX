@@ -103,10 +103,10 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
       case "network":
         return {
           lines: [
-            { dataKey: "netIn", color: chartStrokes.primary, name: "入站速度" },
+            { dataKey: "netIn", color: chartStrokes.inbound, name: "入站速度" },
             {
               dataKey: "netOut",
-              color: chartStrokes.comparison,
+              color: chartStrokes.outbound,
               name: "出站速度",
             },
           ],
@@ -188,9 +188,6 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
       <div data-flush className="dash-panel-head flex-wrap">
         <div className="min-w-0">
           <h2 className="dash-panel-title">节点指标</h2>
-          <p className="dash-panel-desc mt-0.5">
-            资源占用、网络与连接的历史趋势
-          </p>
         </div>
         <div className="flex items-center gap-1.5">
           <Select
@@ -276,6 +273,7 @@ export const NodeMetricsChartCard = React.memo(function NodeMetricsChartCard({
                   />
                 ))}
                 <ChartNowMarker
+                  stroke={chartConfig.lines[0].color}
                   time={
                     typeof latest?.time === "string" ? latest.time : undefined
                   }

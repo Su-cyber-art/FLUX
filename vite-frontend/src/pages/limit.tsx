@@ -269,30 +269,27 @@ export default function LimitPage() {
             onChange={setSearchKeyword}
           />
         }
+        summary={
+          rules.length > 0 && (
+            <>
+              <span>
+                <strong>{filteredRules.length}</strong> 条策略
+                {filteredRules.length !== rules.length &&
+                  `（已筛选，全部 ${rules.length} 条）`}
+              </span>
+              <span className="status-dot" data-tone="success">
+                启用 {enabledCount}
+              </span>
+              {filteredRules.length - enabledCount > 0 && (
+                <span className="status-dot" data-tone="warning">
+                  停用 {filteredRules.length - enabledCount}
+                </span>
+              )}
+            </>
+          )
+        }
         view={{ value: viewMode, onChange: setViewMode }}
       />
-
-      {rules.length > 0 && (
-        <div className="page-summary">
-          <span>
-            共{" "}
-            <span className="font-semibold tabular-nums text-foreground">
-              {filteredRules.length}
-            </span>{" "}
-            条策略
-            {filteredRules.length !== rules.length &&
-              `（已筛选，全部 ${rules.length} 条）`}
-          </span>
-          <span className="status-dot" data-tone="success">
-            启用 {enabledCount}
-          </span>
-          {filteredRules.length - enabledCount > 0 && (
-            <span className="status-dot" data-tone="warning">
-              停用 {filteredRules.length - enabledCount}
-            </span>
-          )}
-        </div>
-      )}
 
       {filteredRules.length === 0 ? (
         rules.length > 0 ? (

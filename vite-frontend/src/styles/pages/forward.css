@@ -1,189 +1,154 @@
 @layer components {
-  /* --- Owner sections: a quiet header row, no card --- */
   .forward-board {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 20px;
   }
   .forward-owner-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 14px;
-    padding: 0 2px 8px;
-    border-bottom: 0.5px solid var(--native-hairline);
+    margin-bottom: 8px;
+    padding-inline: 2px;
   }
   .forward-owner-name {
     overflow: hidden;
+    color: var(--native-ink);
     font-size: var(--native-label);
-    font-weight: 600;
-    color: var(--foreground);
+    font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .forward-owner-count {
     flex-shrink: 0;
+    color: var(--native-ink-2);
     font-size: var(--native-caption);
-    color: var(--default-500);
   }
   .forward-owner-groups {
     display: flex;
     flex-direction: column;
+    gap: var(--native-panel-gap);
   }
 
-  /* --- Tunnel groups: slim collapsible header + content --- */
-  .forward-group {
+  /* ---------- One panel per tunnel ---------- */
+  .forward-group,
+  .forward-panel {
     position: relative;
     min-width: 0;
-    border-radius: var(--native-radius-tile);
-  }
-  .forward-group + .forward-group {
-    margin-top: 16px;
-  }
-  .forward-group[data-collapsed] + .forward-group {
-    margin-top: 4px;
+    overflow: hidden;
+    border: 1px solid var(--native-rim);
+    border-radius: var(--native-radius-panel);
+    background: var(--native-glass-fill);
   }
   .forward-group[data-dragging] {
     z-index: 5;
-    background: var(--background);
-    box-shadow: var(--native-shadow);
+    box-shadow: var(--native-floating-shadow);
   }
-  .forward-group-head {
+  .forward-group-head,
+  .forward-list-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 30px;
-    margin-bottom: 8px;
+    gap: 10px;
+    min-height: 38px;
+    padding: 0 8px 0 var(--native-panel-pad);
   }
-  .forward-group[data-collapsed] .forward-group-head {
-    margin-bottom: 0;
+  .forward-group-head {
+    background: var(--native-well);
+  }
+  .forward-list-head {
+    border-bottom: 1px solid var(--native-hairline);
+    color: var(--native-ink-2);
+    font-size: var(--native-caption);
   }
   .forward-group-toggle {
-    display: inline-flex;
+    display: flex;
+    flex: 1 1 0;
     align-items: center;
     gap: 8px;
     min-width: 0;
-    margin-left: -6px;
-    padding: 4px 8px 4px 6px;
-    border-radius: var(--native-radius-ribbon);
+    min-height: 38px;
     text-align: left;
-    transition: background-color var(--duration-fast) ease;
-  }
-  .forward-group-toggle:hover {
-    background: var(--default-soft);
   }
   .forward-group-toggle:focus-visible {
-    outline: 2px solid var(--native-tint);
-    outline-offset: 1px;
+    outline-offset: -3px;
+  }
+  .forward-group-name {
+    overflow: hidden;
+    color: var(--native-ink);
+    font-size: var(--native-label);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .forward-group .mantine-Badge-root {
+    flex: none;
+    background: var(--native-surface);
+    color: var(--native-ink);
+  }
+  .forward-group-count {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--native-ink-2);
+    font-size: var(--native-caption);
   }
   .forward-group-chevron {
     flex-shrink: 0;
-    color: var(--default-500);
+    color: var(--native-ink-3);
     transition: transform var(--duration-base) var(--ease-out);
   }
   .forward-group[data-collapsed] .forward-group-chevron {
     transform: rotate(-90deg);
   }
-  .forward-group-name {
-    overflow: hidden;
-    font-size: var(--native-label);
-    font-weight: 600;
-    color: var(--foreground);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .forward-group-count {
-    flex-shrink: 0;
-    font-size: var(--native-caption);
-    color: var(--default-500);
-  }
 
-  /* Shared with the tunnel and node pages. */
-  .forward-drag-handle {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 28px;
-    border-radius: var(--native-radius-ribbon);
-    color: var(--default-400);
-    cursor: grab;
-    touch-action: none;
-    transition:
-      background-color var(--duration-fast) ease,
-      color var(--duration-fast) ease;
-  }
-  .forward-drag-handle:hover {
-    color: var(--default-600);
-    background: var(--default-soft);
-  }
-  .forward-drag-handle:active {
-    cursor: grabbing;
-  }
-
-  /* --- Shared item pieces --- */
+  /* ---------- Rule pieces ---------- */
   .forward-title {
-    display: block;
-    max-width: 100%;
+    min-width: 0;
     overflow: hidden;
+    color: var(--native-ink);
     font-size: var(--native-body);
-    font-weight: 600;
-    line-height: 20px;
-    color: var(--foreground);
+    font-weight: 500;
+    line-height: 1.4;
     text-align: left;
     text-overflow: ellipsis;
     white-space: nowrap;
-    transition: color var(--duration-fast) ease;
   }
   .forward-title:hover {
-    color: var(--primary);
+    color: var(--primary-ink);
   }
-  .forward-meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    margin-top: 1px;
-    font-size: var(--native-caption);
-    line-height: 16px;
-    color: var(--default-500);
-    white-space: nowrap;
-  }
-  .forward-meta .status-dot {
-    gap: 5px;
+  .forward-strategy {
+    flex: none;
+    color: var(--native-ink-3);
     font-size: var(--native-caption);
   }
-  .forward-meta-sep {
-    color: var(--default-300);
+  .forward-state {
+    flex: none;
+    color: var(--native-ink-2);
+    font-size: var(--native-caption);
+  }
+  .forward-state[data-tone="warning"] {
+    color: var(--warning-ink);
+  }
+  .forward-state[data-tone="danger"] {
+    color: var(--danger-ink);
   }
   .forward-addr {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
     max-width: 100%;
-    margin-left: -5px;
-    padding: 1px 5px;
-    border-radius: 5px;
+    border-radius: 4px;
     line-height: 20px;
     text-align: left;
-    transition: background-color var(--duration-fast) ease;
   }
-  .forward-addr:hover {
-    background: var(--default-soft);
-  }
-  .forward-addr:focus-visible {
-    outline: 2px solid var(--native-tint);
-    outline-offset: 1px;
+  .forward-addr:hover .mono-value {
+    color: var(--primary-ink);
   }
   .forward-addr-copy {
     flex-shrink: 0;
-    color: var(--default-400);
+    color: var(--native-ink-3);
     opacity: 0;
-    transition: opacity var(--duration-fast) ease;
   }
   .forward-addr:hover .forward-addr-copy,
   .forward-addr:focus-visible .forward-addr-copy {
@@ -191,170 +156,170 @@
   }
   .forward-addr-more {
     flex-shrink: 0;
+    padding-inline: 4px;
+    border-radius: 4px;
+    background: var(--native-well);
+    color: var(--native-ink-2);
     font-size: 11px;
-    font-weight: 600;
-    color: var(--primary-ink);
-  }
-  .forward-flow {
-    min-width: 0;
-  }
-  .forward-flow-total,
-  .forward-flow-detail {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .forward-flow-total {
-    font-size: var(--native-body);
-    font-weight: 600;
-    line-height: 1.35;
-    color: var(--foreground);
-  }
-  .forward-flow-detail {
-    font-size: var(--native-caption);
-    line-height: 16px;
-    color: var(--default-500);
-  }
-  .forward-action {
-    color: var(--default-500);
-  }
-  .forward-action:hover {
-    color: var(--foreground);
-  }
-  .forward-state {
-    font-size: var(--native-caption);
-    color: var(--default-500);
-    white-space: nowrap;
-  }
-  .forward-state[data-tone="success"] {
-    color: var(--success-ink);
-  }
-  .forward-state[data-tone="warning"] {
-    color: var(--warning-ink);
-  }
-  .forward-state[data-tone="danger"] {
-    color: var(--danger-ink);
-    font-weight: 550;
+    line-height: 15px;
   }
 
-  /* --- Card view --- */
+  /* Two stops on a line. Vertical by default, horizontal inside wide rows. */
+  .forward-route {
+    --track: var(--line);
+    position: relative;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .forward-route[data-idle] {
+    --track: var(--native-ink-3);
+  }
+  .forward-route::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 4px;
+    width: 3px;
+    background: var(--track);
+  }
+  .forward-route[data-idle]::before {
+    background: repeating-linear-gradient(
+      var(--track) 0 3px,
+      transparent 3px 6px
+    );
+  }
+  .forward-stop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    height: 20px;
+  }
+  .forward-stop::before {
+    content: "";
+    flex: none;
+    z-index: 1;
+    width: 11px;
+    height: 11px;
+    border: 3px solid var(--track);
+    border-radius: 50%;
+    background: var(--native-surface);
+  }
+
+  .forward-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .forward-flow-total {
+    color: var(--native-ink);
+    font-size: var(--native-label);
+    font-weight: 600;
+  }
+  .forward-flow-detail {
+    display: inline-flex;
+    gap: 8px;
+    color: var(--native-ink-2);
+    font-size: var(--native-caption);
+  }
+
+  /* ---------- Card view ---------- */
   .forward-card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
     gap: var(--native-panel-gap);
   }
   .forward-card {
     height: 100%;
-    gap: 10px;
-    padding: 16px var(--native-panel-pad);
-    border-radius: var(--native-radius-tile);
+    gap: 7px;
+    padding: 11px 10px 7px var(--native-panel-pad);
   }
   .forward-card[data-selected] {
     border-color: var(--primary-line);
     background: var(--primary-soft);
   }
+  .forward-card-head,
+  .forward-card-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
   .forward-card-head {
-    display: flex;
-    align-items: flex-start;
     gap: 10px;
   }
-  .forward-card-check {
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .forward-card-controls {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 2px;
-    margin: -3px -6px 0 0;
-  }
-  .forward-card-route {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 0;
-    background: var(--content2);
-    border-radius: var(--native-radius-ribbon);
-    padding: 9px 12px;
-  }
-  .forward-card-route > div {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-  .forward-card-route dt {
-    flex-shrink: 0;
-    width: 26px;
-    font-size: var(--native-caption);
-    color: var(--default-500);
-  }
-  .forward-card-route dd {
+  .forward-card-title {
     flex: 1 1 0;
-    min-width: 0;
-    margin: 0;
+  }
+  .forward-card-head .drag-handle {
+    margin-left: -6px;
+  }
+  .forward-card > .forward-route,
+  .forward-card-foot {
+    margin-left: 26px;
   }
   .forward-card-foot {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     margin-top: auto;
-    padding-top: 10px;
-    border-top: 0.5px solid var(--native-hairline);
   }
-  @media (max-width: 380px) {
-    .forward-card-foot .forward-flow-detail {
-      white-space: normal;
-      text-wrap: balance;
+  /* Grouped cards share the group's panel and are split by hairlines. */
+  .forward-group .forward-card-grid {
+    gap: 1px;
+    background: var(--native-hairline);
+  }
+  .forward-group .forward-card {
+    border: 0;
+    border-radius: 0;
+    background: var(--native-surface);
+    box-shadow: none;
+  }
+  .forward-group .forward-card[data-selected] {
+    background: color-mix(
+      in srgb,
+      var(--native-tint) 9%,
+      var(--native-surface)
+    );
+  }
+  @media (max-width: 47.99em) {
+    .forward-board {
+      gap: 14px;
+    }
+    .forward-owner-head {
+      margin-bottom: 6px;
+    }
+    .forward-card {
+      gap: 4px;
+      padding-block: 8px 3px;
     }
   }
-  .forward-card-actions {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 2px;
-    margin: 0 -6px -2px 0;
-  }
 
-  /* List view follows each group's available width. */
-  .forward-table {
-    overflow: hidden;
-    border-radius: var(--native-radius-panel);
-  }
+  /* ---------- List view: two lines when narrow, one when wide ---------- */
   .forward-list {
     container: forward-list / inline-size;
   }
-  .forward-list-head {
-    display: none;
-  }
   .forward-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
     grid-template-areas:
-      "lead name status"
-      "lead in in"
-      "lead out out"
-      "lead flow actions";
+      "lead name flow switch actions"
+      "lead route route route route";
     align-items: center;
-    gap: 4px 10px;
-    padding: 10px var(--native-panel-pad);
-    min-height: var(--native-row-two-line);
+    gap: 1px 10px;
+    padding: 7px 6px 8px var(--native-panel-pad);
     transition: background-color var(--duration-fast) ease;
   }
   .forward-row + .forward-row {
-    background-image: linear-gradient(
-      var(--native-hairline),
-      var(--native-hairline)
-    );
-    background-size: calc(100% - var(--native-list-inset)) 0.5px;
-    background-position: right top;
-    background-repeat: no-repeat;
-  }
-  .forward-row:hover {
-    background: var(--content2);
+    border-top: 1px solid var(--native-hairline);
   }
   .forward-row[data-selected] {
     background: var(--primary-soft);
@@ -362,110 +327,95 @@
   .forward-row[data-dragging] {
     position: relative;
     z-index: 5;
-    background: color-mix(
-      in srgb,
-      var(--native-glass) 80%,
-      var(--native-canvas)
-    );
-    box-shadow: var(--native-shadow);
+    background: var(--native-surface);
+    box-shadow: var(--native-floating-shadow);
   }
   .forward-row-lead {
     grid-area: lead;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 2px;
-    align-self: start;
+    align-self: stretch;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+  .forward-row-lead .drag-handle {
+    height: 20px;
   }
   .forward-row-name {
     grid-area: name;
-    min-width: 0;
-  }
-  .forward-row .forward-title {
-    font-size: var(--native-body);
-    font-weight: 600;
-    line-height: 1.35;
-  }
-  .forward-row-in {
-    grid-area: in;
-  }
-  .forward-row-out {
-    grid-area: out;
-  }
-  .forward-row-in,
-  .forward-row-out {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
     min-width: 0;
   }
-  .forward-row-label {
-    flex-shrink: 0;
-    width: 26px;
-    font-size: var(--native-caption);
-    color: var(--default-500);
+  .forward-row-route {
+    grid-area: route;
+    min-width: 0;
+    padding-right: 6px;
+  }
+  .forward-row .forward-route {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+  .forward-row .forward-route::before {
+    display: none;
+  }
+  .forward-row .forward-stop {
+    gap: 6px;
+  }
+  .forward-row .forward-stop:first-of-type::after {
+    content: "";
+    flex: 1 1 0;
+    min-width: 10px;
+    height: 3px;
+    background: var(--track);
+  }
+  .forward-row .forward-route[data-idle] .forward-stop:first-of-type::after {
+    background: repeating-linear-gradient(
+      to right,
+      var(--track) 0 3px,
+      transparent 3px 6px
+    );
   }
   .forward-row-flow {
     grid-area: flow;
-    min-width: 0;
   }
-  .forward-row .forward-flow[data-align="end"] {
-    text-align: left;
+  .forward-row .forward-flow-detail,
+  .forward-row .forward-action-inline {
+    display: none;
   }
-  .forward-row-status {
-    grid-area: status;
+  .forward-row-switch {
+    grid-area: switch;
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
   }
   .forward-row-actions {
     grid-area: actions;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2px;
   }
   @container forward-list (min-width: 820px) {
-    .forward-list-head,
     .forward-row {
       grid-template-columns:
-        44px minmax(140px, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.4fr)
-        156px 96px 92px;
-      grid-template-areas: "lead name in out flow status actions";
-      column-gap: 12px;
-      padding-inline: 12px;
-    }
-    .forward-list-head {
-      display: grid;
-      align-items: center;
-      height: 34px;
-      font-size: var(--native-caption);
-      font-weight: 500;
-      color: var(--default-500);
-      white-space: nowrap;
-      border-bottom: 0.5px solid var(--native-hairline);
-    }
-    .forward-list-head .forward-row-flow {
-      text-align: right;
-    }
-    .forward-list-head .forward-row-status {
-      justify-content: flex-start;
-    }
-    .forward-row {
+        44px minmax(140px, 1fr) minmax(0, 2.9fr)
+        164px 34px 90px;
+      grid-template-areas: "lead name route flow switch actions";
+      column-gap: 14px;
       min-height: var(--native-row);
       padding-block: 6px;
     }
     .forward-row-lead {
+      flex-direction: row;
       align-self: center;
-    }
-    .forward-row-label {
-      display: none;
-    }
-    .forward-row-status {
       justify-content: flex-start;
+      gap: 4px;
+      padding: 0;
     }
-    .forward-row .forward-flow[data-align="end"] {
-      text-align: right;
+    .forward-row-flow .forward-flow {
+      display: grid;
+      justify-items: end;
+    }
+    .forward-row .forward-flow-detail,
+    .forward-row .forward-action-inline {
+      display: inline-flex;
     }
   }
 }

@@ -1,40 +1,41 @@
-import { useId, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+
 import { ReferenceDot } from "recharts";
 
 export const chartStrokes = {
   primary: "var(--native-tint)",
-  comparison: "var(--native-compare)",
-  context: "var(--native-ink-3)",
+  comparison: "var(--line-5)",
+  context: "var(--line-7)",
+  inbound: "var(--flow-in)",
+  outbound: "var(--flow-out)",
 } as const;
 
 export function chartDash(stroke: string) {
-  if (stroke === chartStrokes.comparison) return "5 3";
-  if (stroke === chartStrokes.context) return "1 4";
+  if (stroke === chartStrokes.context) return "4 3";
 
   return undefined;
 }
 
 export const chartTooltipProps = {
   contentStyle: {
-    background: "var(--native-glass-fill)",
-    backdropFilter: "var(--native-backdrop)",
-    border: "0.5px solid var(--native-rim)",
-    borderRadius: "var(--native-radius-tile)",
-    boxShadow: "var(--native-shadow)",
+    background: "var(--native-surface)",
+    border: "1px solid var(--native-rim)",
+    borderRadius: "var(--native-radius-ribbon)",
+    boxShadow: "var(--native-floating-shadow)",
     color: "var(--native-ink)",
-    padding: "8px 12px",
-    fontSize: 13,
+    padding: "7px 10px",
+    fontSize: 12.5,
   } satisfies CSSProperties,
   labelStyle: { color: "var(--native-ink-2)", marginBottom: 2 },
-  itemStyle: { fontSize: 13, padding: 0, fontVariantNumeric: "tabular-nums" },
+  itemStyle: { fontSize: 12.5, padding: 0, fontVariantNumeric: "tabular-nums" },
   cursor: { stroke: "var(--native-hairline)", strokeWidth: 1 },
 };
 
 export const chartAxisProps = {
   axisLine: false,
   tickLine: false,
-  tick: { fill: "currentColor", fontSize: 12 },
-  tickMargin: 8,
+  tick: { fill: "currentColor", fontSize: 11 },
+  tickMargin: 6,
 } as const;
 
 export const chartTimeAxisProps = {
@@ -47,62 +48,33 @@ export const chartTimeAxisProps = {
 
 export const chartLineProps = {
   dot: false,
-  strokeWidth: 2.25,
+  strokeWidth: 2,
   strokeLinecap: "round",
   type: "monotone",
-  activeDot: { r: 5, stroke: "var(--native-marker-rim)", strokeWidth: 2 },
+  activeDot: { r: 4.5, stroke: "var(--native-surface)", strokeWidth: 2 },
   isAnimationActive: false,
 } as const;
 
-/** Highlight the most recent observed point without extrapolating a series. */
+/** Marks the most recent observed point as a stop: a ring on the line. */
 export function ChartNowMarker({
   time,
   value,
+  stroke = chartStrokes.primary,
 }: {
   time?: string;
   value?: number | null;
+  stroke?: string;
 }) {
-  const glow = useId();
-
   if (time === undefined || value == null || !Number.isFinite(value))
     return null;
 
   return (
     <ReferenceDot
+      fill="var(--native-surface)"
       ifOverflow="visible"
-      shape={({ cx, cy }: { cx: number; cy: number }) => (
-        <g aria-hidden className="chart-now-marker" pointerEvents="none">
-          <defs>
-            <radialGradient id={glow}>
-              <stop
-                offset="0%"
-                stopColor="var(--native-glow)"
-                stopOpacity="0.8"
-              />
-              <stop
-                offset="100%"
-                stopColor="var(--native-glow)"
-                stopOpacity="0"
-              />
-            </radialGradient>
-          </defs>
-          <circle
-            className="chart-now-glow"
-            cx={cx}
-            cy={cy}
-            fill={`url(#${glow})`}
-            r={13}
-          />
-          <circle
-            cx={cx}
-            cy={cy}
-            fill={chartStrokes.primary}
-            r={5}
-            stroke="var(--native-marker-rim)"
-            strokeWidth={2}
-          />
-        </g>
-      )}
+      r={4.5}
+      stroke={stroke}
+      strokeWidth={2.5}
       x={time}
       y={value}
     />

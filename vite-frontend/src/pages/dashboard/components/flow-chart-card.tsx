@@ -1,7 +1,8 @@
 import {
-  Area,
-  AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -13,9 +14,6 @@ import { Card } from "@/components/ui/card";
 import {
   chartAxisProps,
   chartTimeAxisProps,
-  chartLineProps,
-  ChartNowMarker,
-  ChartStamps,
   chartTooltipProps,
 } from "@/components/chart-theme";
 
@@ -60,7 +58,22 @@ export const FlowChartCard = ({
     <Card className="dash-panel dash-flow-card">
       <div className="dash-panel-head">
         <h2 className="dash-panel-title">近 24 小时流量</h2>
-        <span className="dash-panel-desc">按小时统计</span>
+        {showChart && (
+          <dl className="dash-chart-stats">
+            <div>
+              <dt>合计</dt>
+              <dd>{formatFlow(total)}</dd>
+            </div>
+            <div>
+              <dt>峰值 {peak.time}</dt>
+              <dd>{formatFlow(peak.flow)}</dd>
+            </div>
+            <div>
+              <dt>本小时</dt>
+              <dd>{formatFlow(latest?.flow ?? 0)}</dd>
+            </div>
+          </dl>
+        )}
       </div>
       {!showChart ? (
         <p className="chart-empty">
@@ -68,90 +81,63 @@ export const FlowChartCard = ({
           {hasData ? "近 24 小时没有产生流量" : "暂无流量统计数据"}
         </p>
       ) : (
-        <>
-          <div className="flow-chart chart-frame">
-            <ResponsiveContainer height="100%" width="100%">
-              <AreaChart
-                data={chartData}
-                margin={{ top: 16, right: 28, left: 0, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient
-                    id="dashboard-flow-fill"
-                    x1="0"
-                    x2="0"
-                    y1="0"
-                    y2="1"
-                  >
-                    <stop
-                      offset="0%"
-                      stopColor="var(--native-glow)"
-                      stopOpacity={0.17}
-                    />
-                    <stop
-                      offset="100%"
-                      stopColor="var(--native-glow)"
-                      stopOpacity={0.005}
-                    />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  stroke="var(--border)"
-                  strokeDasharray="4 5"
-                  vertical={false}
-                />
-                <XAxis {...chartTimeAxisProps} />
-                <YAxis
-                  {...chartAxisProps}
-                  tickFormatter={compactBytes}
-                  width={53}
-                />
-                <Tooltip
-                  content={({
-                    active,
-                    payload,
-                    label,
-                  }: {
-                    active?: boolean;
-                    payload?: Array<{ value?: number | string }>;
-                    label?: string | number;
-                  }) => {
-                    if (!active || !payload?.length) return null;
-                    const value = Number(payload[0]?.value);
+        <div className="flow-chart chart-frame">
+          <ResponsiveContainer height="100%" width="100%">
+            <BarChart
+              barCategoryGap="22%"
+              data={chartData}
+              margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+            >
+              <CartesianGrid stroke="var(--native-hairline)" vertical={false} />
+              <XAxis {...chartTimeAxisProps} />
+              <YAxis
+                {...chartAxisProps}
+                tickCount={4}
+                tickFormatter={compactBytes}
+                width={46}
+              />
+              <Tooltip
+                content={({
+                  active,
+                  payload,
+                  label,
+                }: {
+                  active?: boolean;
+                  payload?: Array<{ value?: number | string }>;
+                  label?: string | number;
+                }) => {
+                  if (!active || !payload?.length) return null;
+                  const value = Number(payload[0]?.value);
 
-                    return (
-                      <div style={chartTooltipProps.contentStyle}>
-                        <p style={chartTooltipProps.labelStyle}>{label}</p>
-                        <p className="text-[12.5px] font-semibold tabular-nums text-foreground">
-                          {formatFlow(Number.isFinite(value) ? value : 0)}
-                        </p>
-                      </div>
-                    );
-                  }}
-                  cursor={chartTooltipProps.cursor}
-                />
-                <Area
-                  {...chartLineProps}
-                  dataKey="flow"
-                  fill="url(#dashboard-flow-fill)"
-                  fillOpacity={1}
-                  stroke="var(--native-glow)"
-                />
-                <ChartNowMarker time={latest?.time} value={latest?.flow} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-          <ChartStamps
-            values={[
-              { label: "合计", value: formatFlow(total) },
-              { label: `峰值 · ${peak.time}`, value: formatFlow(peak.flow) },
-              {
-                label: `本小时 · ${latest?.time ?? ""}`,
-                value: formatFlow(latest?.flow ?? 0),
-              },
-            ]}
-          />
-        </>
+                  return (
+                    <div style={chartTooltipProps.contentStyle}>
+                      <p style={chartTooltipProps.labelStyle}>{label}</p>
+                      <p className="font-semibold tabular-nums text-foreground">
+                        {formatFlow(Number.isFinite(value) ? value : 0)}
+                      </p>
+                    </div>
+                  );
+                }}
+                cursor={{ fill: "var(--native-well)" }}
+              />
+              <Bar
+                dataKey="flow"
+                isAnimationActive={false}
+                maxBarSize={26}
+                minPointSize={2}
+                radius={[3, 3, 0, 0]}
+              >
+                {chartData.map((point) => (
+                  <Cell
+                    key={point.time}
+                    fill="var(--native-tint)"
+                    fillOpacity={point.time === peak.time ? 1 : 0.5}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       )}
     </Card>
   );

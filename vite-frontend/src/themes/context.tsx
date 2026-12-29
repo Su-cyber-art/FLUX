@@ -18,12 +18,13 @@ import { Info } from "lucide-react";
 
 export type ThemeMode = "light" | "dark" | "system";
 export const ACCENTS = [
-  { value: "native", label: "黑白灰" },
+  { value: "native", label: "银黑" },
   { value: "blue", label: "海蓝" },
   { value: "indigo", label: "靛青" },
-  { value: "teal", label: "青绿" },
+  { value: "teal", label: "青翠" },
   { value: "violet", label: "紫罗兰" },
-  { value: "grape", label: "葡萄紫" },
+  { value: "grape", label: "莓紫" },
+  { value: "orange", label: "琥珀橙" },
 ] as const;
 export type Accent = (typeof ACCENTS)[number]["value"];
 interface ThemeState {
@@ -35,55 +36,44 @@ interface ThemeState {
   setAccent: (accent: Accent) => void;
 }
 const ThemeContext = createContext<ThemeState | null>(null);
-const cssVariablesResolver: CSSVariablesResolver = (theme) => {
+const cssVariablesResolver: CSSVariablesResolver = () => {
   const colors: Record<string, string> = {
     "--mantine-color-body": "var(--native-canvas)",
     "--mantine-color-text": "var(--native-ink)",
     "--mantine-color-dimmed": "var(--native-ink-2)",
-    "--mantine-color-placeholder": "var(--native-ink-2)",
+    "--mantine-color-placeholder": "var(--native-ink-3)",
     "--mantine-color-error": "var(--native-error)",
-    "--mantine-color-default": "var(--native-glass)",
+    "--mantine-color-default": "var(--native-glass-fill)",
     "--mantine-color-default-hover": "var(--native-well)",
     "--mantine-color-default-color": "var(--native-ink)",
     "--mantine-color-default-border": "var(--native-rim)",
-    "--mantine-color-anchor": "var(--native-ink)",
+    "--mantine-color-anchor": "var(--primary-ink)",
+    "--mantine-color-gray-light": "var(--native-well)",
+    "--mantine-color-gray-light-hover": "var(--default-soft-hover)",
+    "--mantine-color-gray-light-color": "var(--native-ink-2)",
+    "--mantine-color-native-filled": "var(--native-tint)",
+    "--mantine-color-native-filled-hover":
+      "color-mix(in srgb, var(--native-tint) 88%, var(--native-surface))",
+    "--mantine-color-native-light": "var(--primary-soft)",
+    "--mantine-color-native-light-hover": "var(--primary-soft-hover)",
+    "--mantine-color-native-light-color": "var(--primary-ink)",
+    "--mantine-color-teal-filled": "var(--native-success)",
+    "--mantine-color-teal-light": "var(--success-soft)",
+    "--mantine-color-teal-light-hover": "var(--success-soft-hover)",
+    "--mantine-color-teal-light-color": "var(--success-ink)",
+    "--mantine-color-orange-filled": "var(--warning)",
+    "--mantine-color-orange-light": "var(--warning-soft)",
+    "--mantine-color-orange-light-hover": "var(--warning-soft-hover)",
+    "--mantine-color-orange-light-color": "var(--warning-ink)",
+    "--mantine-color-red-filled": "var(--native-error)",
+    "--mantine-color-red-light": "var(--danger-soft)",
+    "--mantine-color-red-light-hover": "var(--danger-soft-hover)",
+    "--mantine-color-red-light-color": "var(--danger-ink)",
+    "--mantine-color-cyan-filled": "var(--info)",
+    "--mantine-color-cyan-light": "var(--info-soft)",
+    "--mantine-color-cyan-light-hover": "var(--info-soft-hover)",
+    "--mantine-color-cyan-light-color": "var(--info-ink)",
   };
-
-  // Mantine also uses numbered palette shades for avatars, tooltips and controls.
-  const grays = [
-    "#fafafa",
-    "#f5f5f5",
-    "#e8e8e8",
-    "#d4d4d4",
-    "#b8b8b8",
-    "#929292",
-    "#6a6a6a",
-    "#484848",
-    "#292929",
-    "#171717",
-  ];
-
-  for (const color of Object.keys(theme.colors)) {
-    if (color !== theme.primaryColor && color !== "native") {
-      grays.forEach((shade, index) => {
-        colors[`--mantine-color-${color}-${index}`] = shade;
-      });
-    }
-    if (color === "dark") continue;
-    const ink =
-      color === "red"
-        ? "var(--native-error)"
-        : color === "teal"
-          ? "var(--native-success)"
-          : "var(--native-ink-2)";
-
-    colors[`--mantine-color-${color}-light`] = "var(--native-well)";
-    colors[`--mantine-color-${color}-light-hover`] =
-      "var(--default-soft-hover)";
-    colors[`--mantine-color-${color}-light-color`] = ink;
-  }
-  colors["--mantine-color-red-filled"] = "var(--native-error)";
-  colors["--mantine-color-teal-filled"] = "var(--native-success)";
 
   return { variables: {}, light: colors, dark: colors };
 };
@@ -165,11 +155,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (event.key === "flvx:accent") updateAccent(readAccent());
     };
 
+    // A phone may suspend the tab while its scheduled appearance changes.
+    syncSystem();
     media.addEventListener("change", syncSystem);
+    document.addEventListener("visibilitychange", syncSystem);
+    window.addEventListener("pageshow", syncSystem);
     window.addEventListener("storage", syncStorage);
 
     return () => {
       media.removeEventListener("change", syncSystem);
+      document.removeEventListener("visibilitychange", syncSystem);
+      window.removeEventListener("pageshow", syncSystem);
       window.removeEventListener("storage", syncStorage);
     };
   }, []);
@@ -239,22 +235,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         shadows: {
           xs: "var(--native-shadow)",
           sm: "var(--native-shadow)",
-          md: "var(--native-shadow)",
-          lg: "var(--native-shadow)",
-          xl: "var(--native-shadow)",
+          md: "var(--native-floating-shadow)",
+          lg: "var(--native-floating-shadow)",
+          xl: "var(--native-floating-shadow)",
         },
         colors: {
           native: [
-            "var(--native-canvas)",
-            "var(--native-well)",
-            "var(--native-hairline)",
-            "var(--native-glow)",
-            "var(--native-glow)",
-            "var(--native-tint)",
-            "var(--native-tint)",
-            "var(--native-tint)",
-            "var(--native-ink-2)",
-            "var(--native-ink)",
+            "#fafafa",
+            "#f5f5f5",
+            "#e4e4e4",
+            "#c9c9c9",
+            "#a3a3a3",
+            "#767676",
+            "#565656",
+            "#373737",
+            "#202020",
+            "#101010",
           ],
           // Keep the user-selectable colors for existing appearance preferences.
           blue: [
@@ -354,8 +350,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           SegmentedControl: {
             defaultProps: { transitionDuration: 250, size: "sm" },
           },
+          Switch: { defaultProps: { withThumbIndicator: false } },
           Progress: {
-            defaultProps: { radius: "xl", size: 8, transitionDuration: 400 },
+            defaultProps: { radius: "xl", size: 6, transitionDuration: 400 },
           },
           Notification: { defaultProps: { radius: "lg" } },
           Alert: { defaultProps: { icon: <Info size={18} /> } },
@@ -418,6 +415,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     <ThemeContext.Provider value={value}>
       <MantineProvider
         cssVariablesResolver={cssVariablesResolver}
+        defaultColorScheme={effectiveMode}
         forceColorScheme={effectiveMode}
         theme={theme}
       >

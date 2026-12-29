@@ -177,6 +177,7 @@ export function TunnelFormModal({
                     </p>
                   </div>
                   <Button
+                    className="shrink-0"
                     leftSection={<Plus size={14} />}
                     size="xs"
                     variant="light"

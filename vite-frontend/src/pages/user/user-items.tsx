@@ -199,7 +199,7 @@ export const UserCard = ({
   return (
     <Card className="user-card">
       <div className="user-card-head">
-        <Avatar color="initials" name={displayName} radius="xl" size={28} />
+        <Avatar name={displayName} radius="xl" size={28} />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
             <span
@@ -275,7 +275,7 @@ export const UserRow = ({
   return (
     <div className="user-row">
       <div className="user-cell-name">
-        <Avatar color="initials" name={displayName} radius="xl" size={24} />
+        <Avatar name={displayName} radius="xl" size={24} />
         <div className="min-w-0">
           <p
             className="truncate text-[13px] font-medium text-foreground"

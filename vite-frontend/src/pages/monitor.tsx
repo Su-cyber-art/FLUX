@@ -3,15 +3,7 @@ import type { RealtimeNodeMetric } from "@/pages/node/monitor-format";
 
 import { SegmentedControl, Group, Button } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowRightLeft,
-  CircleAlert,
-  Cpu,
-  Network,
-  Activity,
-  RefreshCw,
-  Server,
-} from "lucide-react";
+import { ArrowRightLeft, CircleAlert, RefreshCw, Server } from "lucide-react";
 
 import { ViewModeToggle, type ViewMode } from "@/components/page-toolbar";
 import { useMobileBreakpoint } from "@/hooks/useMobileBreakpoint";
@@ -272,7 +264,7 @@ export default function MonitorPage() {
 
   return (
     <AnimatedPage className="monitor-page">
-      <KpiStrip className="mb-5" columns={4} label="监控概览">
+      <KpiStrip className="mb-3" columns={4} label="监控概览">
         <KpiCell
           caption={
             nodeMap.size === 0 ? (
@@ -287,50 +279,30 @@ export default function MonitorPage() {
               </span>
             )
           }
-          label={
-            <>
-              <Server aria-hidden size={16} />
-              在线节点
-            </>
-          }
+          label="在线节点"
           unit={`/ ${nodeMap.size}`}
           value={aggregateMetrics.onlineCount}
         />
         <KpiCell
           caption={<span>{reportingCaption}</span>}
-          label={
-            <>
-              <Cpu aria-hidden size={16} />
-              平均 CPU 负载
-            </>
-          }
+          label="平均 CPU 负载"
           unit="%"
           value={aggregateMetrics.avgCpu.toFixed(1)}
         />
         <KpiCell
           caption={<span>TCP 与 UDP 合计</span>}
-          label={
-            <>
-              <Network aria-hidden size={16} />
-              活跃连接
-            </>
-          }
+          label="活跃连接"
           value={aggregateMetrics.totalConns}
         />
         <KpiCell
           caption={<span>在线节点收发合计</span>}
-          label={
-            <>
-              <Activity aria-hidden size={16} />
-              实时带宽
-            </>
-          }
+          label="实时带宽"
           unit={bandwidth.unit}
           value={bandwidth.value}
         />
       </KpiStrip>
 
-      <div className="mb-4 space-y-3">
+      <div className="mb-3 space-y-3">
         <div className="mon-toolbar">
           <SegmentedControl
             aria-label="监控类型"
@@ -370,7 +342,7 @@ export default function MonitorPage() {
                 variant="default"
                 onClick={() => loadNodes()}
               >
-                <span className="hidden sm:inline">刷新</span>
+                <span className="toolbar-label">刷新</span>
               </Button>
             )}
           </div>

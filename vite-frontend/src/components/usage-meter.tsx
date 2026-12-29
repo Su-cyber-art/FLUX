@@ -2,26 +2,31 @@ import type { ReactNode } from "react";
 
 import { Progress } from "@mantine/core";
 
+import { usageTone } from "@/components/ui/shared";
+
 interface UsageBarProps {
   percent: number;
   unlimited?: boolean;
   label: string;
 }
 
-/** Unlimited quotas show a neutral full track. */
+/** Unlimited quotas show a neutral full track; higher usage shifts amber → red. */
 export function UsageBar({ percent, unlimited, label }: UsageBarProps) {
+  const tone = usageTone(percent);
+  const color = unlimited
+    ? "var(--native-well)"
+    : tone === "danger"
+      ? "var(--native-error)"
+      : tone === "warning"
+        ? "var(--warning)"
+        : "var(--native-tint)";
+
   return (
     <Progress
       aria-label={label}
-      color={
-        unlimited
-          ? "var(--native-well)"
-          : percent >= 100
-            ? "var(--native-error)"
-            : "var(--native-tint)"
-      }
+      color={color}
       radius="xl"
-      size={6}
+      size={5}
       value={unlimited ? 100 : percent}
     />
   );

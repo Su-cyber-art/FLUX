@@ -7,9 +7,22 @@
   }
   .user-card {
     border-radius: var(--native-radius-tile);
-    gap: 12px;
+    gap: 10px;
     height: 100%;
-    padding: 16px var(--native-panel-pad);
+    padding: 14px var(--native-panel-pad);
+  }
+  @media (max-width: 47.99em) {
+    .user-card {
+      padding: 11px 12px;
+      gap: 8px;
+    }
+    .user-card-meta {
+      gap: 3px 12px;
+    }
+    .user-row {
+      padding: 9px 10px 9px 12px;
+      gap: 7px 10px;
+    }
   }
   @media (max-width: 369px) {
     .user-card-head > .mantine-Avatar-root {
@@ -37,8 +50,6 @@
     align-items: center;
     gap: 6px 14px;
     margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
     font-size: var(--native-caption);
     color: var(--default-500);
   }
@@ -52,14 +63,8 @@
     color: var(--default-400);
   }
   .user-card-meta b {
-    font-weight: 550;
+    font-weight: 500;
     color: var(--default-700);
-  }
-  .user-actions {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0;
   }
   .user-expiry {
     font-size: var(--native-caption);
@@ -85,7 +90,7 @@
   }
   .user-row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 1fr) auto;
     grid-template-areas:
       "name name status actions"
       "flow flow flow flow"
@@ -99,16 +104,7 @@
     transition: background-color var(--duration-fast) ease;
   }
   .user-row + .user-row {
-    background-image: linear-gradient(
-      var(--native-hairline),
-      var(--native-hairline)
-    );
-    background-size: calc(100% - var(--native-list-inset)) 0.5px;
-    background-position: right top;
-    background-repeat: no-repeat;
-  }
-  .user-row:hover {
-    background: var(--content2);
+    border-top: 1px solid var(--native-hairline);
   }
   .user-cell-name {
     grid-area: name;
@@ -120,8 +116,10 @@
   .user-cell-status {
     grid-area: status;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    justify-content: flex-end;
+    gap: 2px 6px;
     min-width: 0;
   }
   .user-cell-flow {
@@ -199,7 +197,7 @@
       font-size: var(--native-caption);
       font-weight: 500;
       color: var(--default-500);
-      border-bottom: 0.5px solid var(--native-hairline);
+      border-bottom: 1px solid var(--native-hairline);
     }
     .user-cell-quota,
     .user-cell-reset {
@@ -212,7 +210,7 @@
       justify-self: start;
     }
     .user-cell-status {
-      flex-direction: column;
+      flex-flow: column;
       align-items: flex-start;
       gap: 3px;
     }
@@ -256,7 +254,7 @@
     transition: background-color var(--duration-fast) ease;
   }
   .user-pick-row + .user-pick-row {
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
   }
   .user-pick-row:hover {
     background: var(--content2);
@@ -284,7 +282,7 @@
     transition: background-color var(--duration-fast) ease;
   }
   .user-perm-row + .user-perm-row {
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
   }
   .user-perm-row:hover {
     background: var(--content2);

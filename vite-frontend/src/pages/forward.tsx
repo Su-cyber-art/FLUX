@@ -2125,6 +2125,11 @@ export default function ForwardPage() {
             onChange={(name) => setSearchParams((prev) => ({ ...prev, name }))}
           />
         }
+        summary={
+          forwards.length > 0 && (
+            <ForwardSummary items={sortedForwards} total={forwards.length} />
+          )
+        }
         view={{
           value: viewMode === "direct" ? "grid" : "list",
           onChange: (next) => {
@@ -2134,10 +2139,6 @@ export default function ForwardPage() {
           },
         }}
       />
-
-      {forwards.length > 0 && (
-        <ForwardSummary items={sortedForwards} total={forwards.length} />
-      )}
 
       {selectedIds.size > 0 && (
         <div className="app-batch-bar">
@@ -2254,21 +2255,23 @@ export default function ForwardPage() {
             }
           >
             {viewMode === "grouped" ? (
-              <div className="forward-table forward-list native-glass">
+              <div className="forward-panel native-glass">
                 <ForwardListHeader
                   isAllSelected={isAllSelected}
                   isIndeterminate={isIndeterminate}
                   onToggleAll={handleSelectAllToggle}
                 />
-                {sortedForwards.map((forward) => (
-                  <SortableForwardRow
-                    key={forward.id}
-                    showTunnel
-                    forward={forward}
-                    handlers={forwardHandlers}
-                    selected={selectedIds.has(forward.id)}
-                  />
-                ))}
+                <div className="forward-list">
+                  {sortedForwards.map((forward) => (
+                    <SortableForwardRow
+                      key={forward.id}
+                      showTunnel
+                      forward={forward}
+                      handlers={forwardHandlers}
+                      selected={selectedIds.has(forward.id)}
+                    />
+                  ))}
+                </div>
               </div>
             ) : (
               <div className={FORWARD_CARD_GRID_CLASS}>
@@ -2302,12 +2305,7 @@ export default function ForwardPage() {
               >
                 <div className="forward-owner-head">
                   <div className="flex min-w-0 items-center gap-2">
-                    <Avatar
-                      color="initials"
-                      name={group.userName}
-                      radius="xl"
-                      size={22}
-                    />
+                    <Avatar name={group.userName} radius="xl" size={22} />
                     <span className="forward-owner-name">{group.userName}</span>
                     {isSelfGroup && (
                       <Badge size="xs" variant="light">
@@ -2372,7 +2370,19 @@ export default function ForwardPage() {
                             key={`forward-tunnel-${group.userId}-${tunnel.tunnelKey}`}
                             collapsed={collapsed}
                             groupUserId={group.userId}
+                            selection={{
+                              checked:
+                                tunnelSortableForwardIds.length > 0 &&
+                                tunnelSelectedCount ===
+                                  tunnelSortableForwardIds.length,
+                              indeterminate:
+                                tunnelSelectedCount > 0 &&
+                                tunnelSelectedCount <
+                                  tunnelSortableForwardIds.length,
+                              onToggle: handleTunnelSelectAllToggle,
+                            }}
                             tunnel={tunnel}
+                            view={viewMode === "grouped" ? "list" : "grid"}
                             onToggleCollapsed={() =>
                               toggleTunnelGroupCollapsed(
                                 group.userId,
@@ -2394,20 +2404,7 @@ export default function ForwardPage() {
                                 }
                               >
                                 {viewMode === "grouped" ? (
-                                  <div className="forward-table forward-list native-glass">
-                                    <ForwardListHeader
-                                      isAllSelected={
-                                        tunnelSortableForwardIds.length > 0 &&
-                                        tunnelSelectedCount ===
-                                          tunnelSortableForwardIds.length
-                                      }
-                                      isIndeterminate={
-                                        tunnelSelectedCount > 0 &&
-                                        tunnelSelectedCount <
-                                          tunnelSortableForwardIds.length
-                                      }
-                                      onToggleAll={handleTunnelSelectAllToggle}
-                                    />
+                                  <div className="forward-list">
                                     {tunnel.items.map((forward) => (
                                       <SortableForwardRow
                                         key={forward.id}

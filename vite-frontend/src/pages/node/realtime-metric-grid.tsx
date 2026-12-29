@@ -45,18 +45,8 @@ export function RealtimeMetricGrid({
       {percentCell("CPU", metric.cpuUsage)}
       {percentCell("内存", metric.memoryUsage)}
       {percentCell("磁盘", metric.diskUsage)}
-      <KpiCell
-        caption={<span>入站</span>}
-        label="下行速度"
-        unit={downUnit}
-        value={down}
-      />
-      <KpiCell
-        caption={<span>出站</span>}
-        label="上行速度"
-        unit={upUnit}
-        value={up}
-      />
+      <KpiCell label="下载速度" unit={downUnit} value={down} />
+      <KpiCell label="上传速度" unit={upUnit} value={up} />
       <KpiCell
         caption={
           <span>

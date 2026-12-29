@@ -1201,25 +1201,29 @@ export default function TunnelPage() {
             onChange={setSearchKeyword}
           />
         }
+        summary={
+          tunnels.length > 0 && (
+            <>
+              <span>
+                <strong>{sortedTunnels.length}</strong> 条隧道
+                {sortedTunnels.length !== tunnels.length &&
+                  `（已筛选，全部 ${tunnels.length} 条）`}
+              </span>
+              <span>隧道转发 {chainTunnelCount}</span>
+              <span>端口转发 {sortedTunnels.length - chainTunnelCount}</span>
+              {disabledTunnelCount > 0 && (
+                <span
+                  className="status-dot text-warning-ink"
+                  data-tone="warning"
+                >
+                  停用 {disabledTunnelCount}
+                </span>
+              )}
+            </>
+          )
+        }
         view={{ value: viewMode, onChange: setViewMode }}
       />
-
-      {tunnels.length > 0 && (
-        <div className="page-summary">
-          <span>
-            共 <strong>{sortedTunnels.length}</strong> 条隧道
-            {sortedTunnels.length !== tunnels.length &&
-              `（已筛选，全部 ${tunnels.length} 条）`}
-          </span>
-          <span>隧道转发 {chainTunnelCount}</span>
-          <span>端口转发 {sortedTunnels.length - chainTunnelCount}</span>
-          {disabledTunnelCount > 0 && (
-            <span className="status-dot text-warning-ink" data-tone="warning">
-              停用 {disabledTunnelCount}
-            </span>
-          )}
-        </div>
-      )}
 
       {selectMode && (
         <div className="app-batch-bar">

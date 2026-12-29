@@ -102,7 +102,6 @@ export function ServiceMonitorPanel({
               <small>{detailServiceMonitors.length}</small>
             )}
           </h2>
-          <p className="dash-panel-desc mt-0.5">TCP / ICMP 可用性与延迟</p>
         </div>
         <div className="flex items-center gap-1.5">
           <Select

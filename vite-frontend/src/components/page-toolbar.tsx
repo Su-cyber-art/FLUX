@@ -38,11 +38,14 @@ interface PageToolbarProps {
   /** Extra controls placed before the primary action (batch mode, import/export…). */
   actions?: ReactNode;
   primary?: PrimaryAction;
+  /** Counts for the current list, e.g. total / online / offline. */
+  summary?: ReactNode;
 }
 
 /**
- * Shared list-page toolbar. Left: tabs, search, filter. Right: view toggle,
- * secondary actions, primary action — the same order on every page.
+ * Shared list-page toolbar. One row on wide screens: tabs, search, filter, view,
+ * secondary actions, primary action, with the counts below. On phones the view
+ * toggle drops next to the counts and buttons shrink to icons.
  */
 export function PageToolbar({
   tabs,
@@ -51,13 +54,14 @@ export function PageToolbar({
   view,
   actions,
   primary,
+  summary,
 }: PageToolbarProps) {
   const filterCount = filter?.count ?? 0;
 
   return (
     <div className="page-toolbar">
-      <div className="page-toolbar-start">
-        {tabs}
+      <div className="page-toolbar-row">
+        {tabs ? <div className="page-toolbar-tabs">{tabs}</div> : null}
         {search ? <div className="page-toolbar-search">{search}</div> : null}
         {filter ? (
           <>
@@ -75,7 +79,7 @@ export function PageToolbar({
               variant="default"
               onClick={filter.onOpen}
             >
-              <span className="hidden sm:inline">筛选</span>
+              <span className="toolbar-label">筛选</span>
             </Button>
             {filter.onClear && filterCount > 0 ? (
               <Button
@@ -89,24 +93,26 @@ export function PageToolbar({
             ) : null}
           </>
         ) : null}
-      </div>
-      <div className="page-toolbar-end">
         {view ? (
-          <ViewModeToggle value={view.value} onChange={view.onChange} />
+          <div className="page-toolbar-view">
+            <ViewModeToggle value={view.value} onChange={view.onChange} />
+          </div>
         ) : null}
         {actions}
         {primary ? (
           <Button
-            className="page-toolbar-primary"
+            aria-label={`${primary.label}${primary.noun ?? ""}`}
+            className="toolbar-icon-button"
             leftSection={primary.icon}
             onClick={primary.onClick}
           >
-            {primary.label}
-            {primary.noun ? (
-              <span className="hidden sm:inline">{primary.noun}</span>
-            ) : null}
+            <span className="toolbar-label">
+              {primary.label}
+              {primary.noun}
+            </span>
           </Button>
         ) : null}
+        {summary ? <div className="page-toolbar-summary">{summary}</div> : null}
       </div>
     </div>
   );
@@ -128,7 +134,7 @@ export function ViewModeToggle({
           label: (
             <span className="flex items-center gap-1.5">
               <LayoutGrid aria-hidden size={15} />
-              <span className="sr-only sm:not-sr-only">卡片</span>
+              <span className="sr-only">卡片</span>
             </span>
           ),
         },
@@ -137,7 +143,7 @@ export function ViewModeToggle({
           label: (
             <span className="flex items-center gap-1.5">
               <List aria-hidden size={15} />
-              <span className="sr-only sm:not-sr-only">列表</span>
+              <span className="sr-only">列表</span>
             </span>
           ),
         },
@@ -165,7 +171,7 @@ export function BatchModeButton({
       variant={active ? "light" : "default"}
       onClick={onToggle}
     >
-      <span className="hidden sm:inline">{active ? "完成" : "批量"}</span>
+      <span className="toolbar-label">{active ? "完成" : "批量"}</span>
     </Button>
   );
 }

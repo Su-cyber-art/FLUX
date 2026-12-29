@@ -5,12 +5,11 @@ import { ArrowDown, ArrowUp, ChevronRight, Server } from "lucide-react";
 
 import { DistroIcon, parseDistroFromVersion } from "@/components/distro-icon";
 import { Card } from "@/components/ui/card";
-import { uiColor } from "@/components/ui/shared";
+import { uiColor, usageTone } from "@/components/ui/shared";
 import {
   formatBytes,
   formatBytesPerSecond,
   formatUptime,
-  getColorByUsage,
   type RealtimeNodeMetric,
 } from "@/pages/node/monitor-format";
 
@@ -82,7 +81,7 @@ export function MonitorNodeTable({
                   <div className="mon-usage">
                     {live ? (
                       <Progress
-                        color={uiColor(getColorByUsage(value ?? 0))}
+                        color={uiColor(usageTone(value ?? 0))}
                         radius="xl"
                         value={value ?? 0}
                       />
@@ -96,19 +95,15 @@ export function MonitorNodeTable({
                     </span>
                   </div>
                 );
-                const pair = (
-                  up: React.ReactNode,
-                  down: React.ReactNode,
-                  icons = true,
-                ) => (
+                const pair = (down: React.ReactNode, up: React.ReactNode) => (
                   <div className={`mon-stack ${live ? "" : "mon-muted"}`}>
-                    <span>
-                      {icons && <ArrowUp size={11} />}
-                      {live ? up : DASH}
-                    </span>
-                    <span>
-                      {icons && <ArrowDown size={11} />}
+                    <span className="flow-figure" data-dir="in" title="下载">
+                      <ArrowDown aria-hidden size={11} />
                       {live ? down : DASH}
+                    </span>
+                    <span className="flow-figure" data-dir="out" title="上传">
+                      <ArrowUp aria-hidden size={11} />
+                      {live ? up : DASH}
                     </span>
                   </div>
                 );
@@ -132,7 +127,7 @@ export function MonitorNodeTable({
                           distro={distro}
                         />
                         <div className="min-w-0">
-                          <p className="whitespace-nowrap text-[13px] font-medium text-foreground">
+                          <p className="whitespace-nowrap font-medium text-foreground">
                             {node.name}
                           </p>
                           <p className="whitespace-nowrap text-xs text-default-500">
@@ -147,14 +142,14 @@ export function MonitorNodeTable({
                     </Table.Td>
                     <Table.Td>
                       {pair(
-                        formatBytesPerSecond(metric?.netOutSpeed ?? 0),
                         formatBytesPerSecond(metric?.netInSpeed ?? 0),
+                        formatBytesPerSecond(metric?.netOutSpeed ?? 0),
                       )}
                     </Table.Td>
                     <Table.Td>
                       {pair(
-                        formatBytes(metric?.netOutBytes ?? 0),
                         formatBytes(metric?.netInBytes ?? 0),
+                        formatBytes(metric?.netOutBytes ?? 0),
                       )}
                     </Table.Td>
                     <Table.Td>

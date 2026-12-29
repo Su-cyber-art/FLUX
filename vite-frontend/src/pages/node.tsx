@@ -1484,6 +1484,30 @@ export default function NodePage() {
             onChange={setCurrentSearchKeyword}
           />
         }
+        summary={
+          !loading &&
+          nodeList.length > 0 && (
+            <>
+              <span>
+                <strong>{displayNodes.length}</strong> 个节点
+              </span>
+              <span className="status-dot" data-tone="success">
+                在线 {onlineCount}
+              </span>
+              <span className="status-dot">
+                离线 {displayNodes.length - onlineCount}
+              </span>
+              {dueCount > 0 && (
+                <span
+                  className="status-dot text-warning-ink"
+                  data-tone="warning"
+                >
+                  {dueCount} 个需要续费
+                </span>
+              )}
+            </>
+          )
+        }
         tabs={
           <SegmentedControl
             aria-label="节点类型"
@@ -1498,25 +1522,6 @@ export default function NodePage() {
         }
         view={{ value: viewMode, onChange: setViewMode }}
       />
-
-      {!loading && nodeList.length > 0 && (
-        <div className="page-summary">
-          <span>
-            共 <strong>{displayNodes.length}</strong> 个节点
-          </span>
-          <span className="status-dot" data-tone="success">
-            在线 {onlineCount}
-          </span>
-          <span className="status-dot">
-            离线 {displayNodes.length - onlineCount}
-          </span>
-          {dueCount > 0 && (
-            <span className="status-dot text-warning-ink" data-tone="warning">
-              {dueCount} 个需要续费
-            </span>
-          )}
-        </div>
-      )}
 
       {selectMode && (
         <div className="app-batch-bar">

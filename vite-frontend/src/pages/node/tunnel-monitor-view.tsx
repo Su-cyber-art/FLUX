@@ -26,10 +26,6 @@ import {
   RefreshCw,
   ArrowLeft,
   Activity,
-  Zap,
-  Globe,
-  ArrowRightLeft,
-  Wifi,
   WifiOff,
   ArrowRight,
   ChartLine,
@@ -38,7 +34,6 @@ import {
   ActionIcon,
   Loader,
   Tooltip as MantineTooltip,
-  Badge,
   Button,
   Select,
   Table,
@@ -53,8 +48,9 @@ import {
   getMonitorTunnelQualityHistory,
   getConfigByName,
 } from "@/api";
-import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { IconTile } from "@/components/ui/icon-tile";
+import { LineBadge } from "@/components/line-badge";
+import { KpiCell, KpiStrip } from "@/components/stat-card";
+import { Card } from "@/components/ui/card";
 import { EmptyStateCard } from "@/components/page-state";
 import {
   chartAxisProps,
@@ -72,7 +68,6 @@ import {
   TUNNEL_QUALITY_INTERVAL_CONFIG_KEY,
   tunnelQualityIntervalLabel,
 } from "@/config/tunnel-quality";
-import { uiColor } from "@/components/ui/shared";
 
 interface TunnelMonitorViewProps {
   viewMode?: "list" | "grid";
@@ -116,37 +111,18 @@ const formatTimestamp = (ts: number, rangeMs?: number): string => {
   });
 };
 
-function LatencyDisplay({
-  value,
-  loading,
-  large,
-}: {
-  value?: number;
-  loading?: boolean;
-  large?: boolean;
-}) {
-  if (loading) {
-    return <Loader className="inline-block" size={10} />;
-  }
-  if (value === undefined || value < 0) {
-    return <span className="text-default-400">—</span>;
-  }
-  const ms = value.toFixed(0);
-  let colorClass = "text-foreground";
+const latencyTone = (value?: number) => {
+  if (value === undefined || value < 0) return "text-default-400";
+  if (value > 200) return "text-danger-ink";
+  if (value > 100) return "text-warning-ink";
 
-  if (value > 200) colorClass = "text-danger-ink";
-  else if (value > 100) colorClass = "text-warning-ink";
+  return "text-foreground";
+};
 
+function LatencyValue({ value }: { value?: number }) {
   return (
-    <span
-      className={`tabular-nums ${large ? "text-[22px] font-semibold tracking-tight" : "text-[12.5px] font-medium"} ${colorClass}`}
-    >
-      {ms}
-      <span
-        className={large ? "ml-1 text-[13px] font-normal text-default-500" : ""}
-      >
-        ms
-      </span>
+    <span className={`font-medium tabular-nums ${latencyTone(value)}`}>
+      {value === undefined || value < 0 ? "—" : `${value.toFixed(0)} ms`}
     </span>
   );
 }
@@ -160,11 +136,9 @@ const UPTIME_KUMA_BARS_COUNT = 30;
 function UptimeHistoryBar({
   history = [],
   type,
-  latestValue,
 }: {
   history: TunnelQualityApiItem[];
   type: "entryToExit" | "exitToBing";
-  latestValue?: number;
 }) {
   const bars = [...Array(UPTIME_KUMA_BARS_COUNT)].map((_, i) => {
     const historyIndex = history.length - UPTIME_KUMA_BARS_COUNT + i;
@@ -177,50 +151,45 @@ function UptimeHistoryBar({
   });
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="mon-beats">
-        {bars.map((q, idx) => {
-          if (!q) {
-            return <div key={idx} className="mon-beat" title="暂无数据" />;
-          }
-          const isEntry = type === "entryToExit";
-          const latency = isEntry ? q.entryToExitLatency : q.exitToBingLatency;
-          const loss = isEntry ? q.entryToExitLoss : q.exitToBingLoss;
-          const timeStr = new Date(q.timestamp).toLocaleTimeString("zh-CN");
+    <div className="mon-beats">
+      {bars.map((q, idx) => {
+        if (!q) {
+          return <div key={idx} className="mon-beat" title="暂无数据" />;
+        }
+        const isEntry = type === "entryToExit";
+        const latency = isEntry ? q.entryToExitLatency : q.exitToBingLatency;
+        const loss = isEntry ? q.entryToExitLoss : q.exitToBingLoss;
+        const timeStr = new Date(q.timestamp).toLocaleTimeString("zh-CN");
 
-          let tone = "success";
-          let statusText = "优秀";
+        let tone = "success";
+        let statusText = "优秀";
 
-          if (q.errorMessage || (loss !== undefined && loss > 0)) {
-            tone = "danger";
-            statusText = q.errorMessage ? "错误" : `丢包 ${loss?.toFixed(1)}%`;
-          } else if (latency < 0) {
-            tone = "danger";
-            statusText = "探测失败";
-          } else if (latency > 200) {
-            tone = "danger";
-            statusText = "极差";
-          } else if (latency > 100) {
-            tone = "warning";
-            statusText = "较差";
-          }
+        if (q.errorMessage || (loss !== undefined && loss > 0)) {
+          tone = "danger";
+          statusText = q.errorMessage ? "错误" : `丢包 ${loss?.toFixed(1)}%`;
+        } else if (latency < 0) {
+          tone = "danger";
+          statusText = "探测失败";
+        } else if (latency > 200) {
+          tone = "danger";
+          statusText = "极差";
+        } else if (latency > 100) {
+          tone = "warning";
+          statusText = "较差";
+        }
 
-          const displayLatency = latency >= 0 ? `${latency.toFixed(0)}ms` : "-";
-          const tooltip = `${timeStr} | ${displayLatency} | ${statusText} | 测试目标: ${probeTargetLabel(q)}`;
+        const displayLatency = latency >= 0 ? `${latency.toFixed(0)}ms` : "-";
+        const tooltip = `${timeStr} | ${displayLatency} | ${statusText} | 测试目标: ${probeTargetLabel(q)}`;
 
-          return (
-            <div
-              key={q.timestamp || idx}
-              className="mon-beat cursor-help"
-              data-tone={tone}
-              title={tooltip}
-            />
-          );
-        })}
-      </div>
-      <div>
-        <LatencyDisplay value={latestValue} />
-      </div>
+        return (
+          <div
+            key={q.timestamp || idx}
+            className="mon-beat cursor-help"
+            data-tone={tone}
+            title={tooltip}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -262,7 +231,6 @@ function TimeRangeSelect({
 /** Shared panel for the tunnel history charts. */
 function ChartPanel({
   title,
-  description,
   rangeMs,
   onRangeChange,
   loading,
@@ -275,7 +243,6 @@ function ChartPanel({
   children,
 }: {
   title: string;
-  description: string;
   rangeMs: number;
   onRangeChange: (v: number) => void;
   loading: boolean;
@@ -292,7 +259,6 @@ function ChartPanel({
       <div data-flush className="dash-panel-head flex-wrap">
         <div className="min-w-0">
           <h2 className="dash-panel-title">{title}</h2>
-          <p className="dash-panel-desc mt-0.5">{description}</p>
         </div>
         <div className="flex items-center gap-1.5">
           <TimeRangeSelect value={rangeMs} onChange={onRangeChange} />
@@ -364,7 +330,6 @@ const QualityChartCard = React.memo(function QualityChartCard({
 
   return (
     <ChartPanel
-      description="入口到出口、出口到测试目标的延迟变化"
       emptyText="所选时间范围内还没有质量记录"
       error={error}
       hasData={data.length > 0}
@@ -469,7 +434,6 @@ const TrafficChartCard = React.memo(function TrafficChartCard({
 
   return (
     <ChartPanel
-      description="隧道上下行流量"
       emptyText="所选时间范围内还没有流量记录"
       error={error}
       hasData={data.length > 0}
@@ -481,12 +445,12 @@ const TrafficChartCard = React.memo(function TrafficChartCard({
         {
           label: "入站流量",
           value: yFormatter(latest?.bytesIn),
-          stroke: chartStrokes.primary,
+          stroke: chartStrokes.inbound,
         },
         {
           label: "出站流量",
           value: yFormatter(latest?.bytesOut),
-          stroke: chartStrokes.comparison,
+          stroke: chartStrokes.outbound,
         },
       ]}
       onRangeChange={onRangeChange}
@@ -504,16 +468,20 @@ const TrafficChartCard = React.memo(function TrafficChartCard({
             {...chartLineProps}
             dataKey="bytesIn"
             name="入站流量"
-            stroke={chartStrokes.primary}
+            stroke={chartStrokes.inbound}
           />
           <Line
             {...chartLineProps}
             dataKey="bytesOut"
             name="出站流量"
-            stroke={chartStrokes.comparison}
-            strokeDasharray={chartDash(chartStrokes.comparison)}
+            stroke={chartStrokes.outbound}
+            strokeDasharray={chartDash(chartStrokes.outbound)}
           />
-          <ChartNowMarker time={latest?.time} value={latest?.bytesIn} />
+          <ChartNowMarker
+            stroke={chartStrokes.inbound}
+            time={latest?.time}
+            value={latest?.bytesIn}
+          />
         </LineChart>
       </ResponsiveContainer>
     </ChartPanel>
@@ -732,7 +700,7 @@ function TopologyNodeChip({
 }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border bg-content1 px-2 py-1 ${borderColor || "border-divider"}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-0.5 ${borderColor || "border-divider"}`}
     >
       <span className="mono-value">{name}</span>
       {isAlternative ? (
@@ -1218,16 +1186,41 @@ export function TunnelMonitorView({
 
   if (detailTunnelId && detailTunnel) {
     const quality = qualityMap[detailTunnelId];
+    const latencyCell = (label: string, value?: number) => (
+      <KpiCell
+        label={label}
+        unit={value !== undefined && value >= 0 ? "ms" : undefined}
+        value={
+          qualityLoading ? (
+            <Loader size={14} />
+          ) : (
+            <span className={latencyTone(value)}>
+              {value === undefined || value < 0 ? "—" : value.toFixed(0)}
+            </span>
+          )
+        }
+      />
+    );
+    const lossCell = (label: string, value?: number) => (
+      <KpiCell
+        label={label}
+        unit={value !== undefined ? "%" : undefined}
+        value={
+          <span className={(value ?? 0) > 0 ? "text-warning-ink" : undefined}>
+            {value === undefined ? "—" : value.toFixed(1)}
+          </span>
+        }
+      />
+    );
 
     return (
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="space-y-3">
+        <div className="mon-detail-head">
           <MantineTooltip label="返回隧道列表">
             <ActionIcon
               aria-label="返回隧道列表"
               color="gray"
-              size="lg"
+              size={32}
               variant="default"
               onClick={() => {
                 setDetailTunnelId(null);
@@ -1238,84 +1231,27 @@ export function TunnelMonitorView({
               <ArrowLeft size={16} />
             </ActionIcon>
           </MantineTooltip>
-          <div className="flex min-w-0 items-center gap-2.5">
-            <IconTile
-              size="sm"
-              tone={detailTunnel.status === 1 ? "primary" : "default"}
-            >
-              <ArrowRightLeft size={15} />
-            </IconTile>
-            <h2 className="truncate text-base font-semibold text-foreground">
-              {detailTunnel.name}
-            </h2>
-            <Badge
-              color={uiColor(detailTunnel.status === 1 ? "success" : "danger")}
-              leftSection={<span className="badge-dot" />}
-              size="xs"
-              variant="light"
+          <div className="flex min-w-0 items-center gap-2">
+            <LineBadge
+              muted={detailTunnel.status !== 1}
+              tunnelId={detailTunnel.id}
+            />
+            <h2 className="mon-detail-title">{detailTunnel.name}</h2>
+            <span
+              className="status-dot"
+              data-tone={detailTunnel.status === 1 ? "success" : "danger"}
             >
               {detailTunnel.status === 1 ? "启用" : "禁用"}
-            </Badge>
+            </span>
           </div>
         </div>
 
-        {/* Quality KPI Cards */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Card className="flex flex-col gap-2 p-4">
-            <span className="flex items-center gap-1.5 text-xs text-default-500">
-              <Zap size={13} />
-              入口 → 出口 延迟
-            </span>
-            <LatencyDisplay
-              large
-              loading={qualityLoading}
-              value={quality?.entryToExitLatency}
-            />
-          </Card>
-          <Card className="flex flex-col gap-2 p-4">
-            <span
-              className="flex items-center gap-1.5 truncate text-xs text-default-500"
-              title={probeTargetLabel(quality)}
-            >
-              <Globe size={13} />
-              出口 → 测试目标 延迟
-            </span>
-            <LatencyDisplay
-              large
-              loading={qualityLoading}
-              value={quality?.exitToBingLatency}
-            />
-          </Card>
-          <Card className="flex flex-col gap-2 p-4">
-            <span className="flex items-center gap-1.5 text-xs text-default-500">
-              <Activity size={13} />
-              入口 → 出口 丢包
-            </span>
-            <span
-              className={`metric-value text-lg font-semibold ${(quality?.entryToExitLoss ?? 0) > 0 ? "text-warning-ink" : "text-foreground"}`}
-            >
-              {quality?.entryToExitLoss !== undefined
-                ? `${quality.entryToExitLoss.toFixed(1)}%`
-                : "-"}
-            </span>
-          </Card>
-          <Card className="flex flex-col gap-2 p-4">
-            <span
-              className="flex items-center gap-1.5 truncate text-xs text-default-500"
-              title={probeTargetLabel(quality)}
-            >
-              <Activity size={13} />
-              出口 → 测试目标 丢包
-            </span>
-            <span
-              className={`metric-value text-lg font-semibold ${(quality?.exitToBingLoss ?? 0) > 0 ? "text-warning-ink" : "text-foreground"}`}
-            >
-              {quality?.exitToBingLoss !== undefined
-                ? `${quality.exitToBingLoss.toFixed(1)}%`
-                : "-"}
-            </span>
-          </Card>
-        </div>
+        <KpiStrip columns={4} label="当前质量">
+          {latencyCell("入口 → 出口延迟", quality?.entryToExitLatency)}
+          {latencyCell("出口 → 测试目标延迟", quality?.exitToBingLatency)}
+          {lossCell("入口 → 出口丢包", quality?.entryToExitLoss)}
+          {lossCell("出口 → 测试目标丢包", quality?.exitToBingLoss)}
+        </KpiStrip>
 
         {/* Auto-probe status */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-default-500">
@@ -1326,7 +1262,7 @@ export function TunnelMonitorView({
             </>
           ) : (
             <>
-              <WifiOff className="w-3.5 h-3.5 text-warning" />
+              <WifiOff className="h-3.5 w-3.5 text-warning" />
               <span>实时隧道质量检测已关闭</span>
             </>
           )}
@@ -1374,263 +1310,181 @@ export function TunnelMonitorView({
     );
   }
 
-  // ===== LIST/GRID VIEW (unchanged) =====
+  const probeTime = (quality?: TunnelQualityApiItem) => {
+    if (quality?.errorMessage) {
+      return (
+        <span className="truncate text-danger-ink" title={quality.errorMessage}>
+          {quality.errorMessage}
+        </span>
+      );
+    }
+    if (quality?.timestamp) {
+      return new Date(quality.timestamp).toLocaleTimeString("zh-CN");
+    }
+
+    return monitorTunnelQualityEnabled ? "等待探测" : "实时检测已关闭";
+  };
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3 mb-1">
-        <Badge size="sm" variant="light">
-          隧道 {tunnelStats.enabled}/{tunnelStats.total}
-        </Badge>
-        {lastQualityUpdate ? (
-          <div className="flex items-center gap-1.5 text-xs text-default-500">
-            {monitorTunnelQualityEnabled ? (
-              <>
-                <LiveDot />
-                <span>{`${tunnelQualityIntervalLabel(tunnelQualityIntervalSec)}探测 · 更新于 ${lastQualityUpdate}`}</span>
-              </>
-            ) : (
-              <>
-                <WifiOff className="w-3.5 h-3.5 text-warning" />
-                <span>实时质量检测已关闭 · 最近更新于 {lastQualityUpdate}</span>
-              </>
-            )}
-          </div>
-        ) : !monitorTunnelQualityEnabled ? (
-          <div className="flex items-center gap-1.5 text-xs text-default-500">
-            <WifiOff className="w-3.5 h-3.5 text-warning" />
-            <span>实时质量检测已关闭</span>
-          </div>
-        ) : null}
-        <div className="ml-auto">
-          <Button
-            color="gray"
-            loading={tunnelsLoading}
-            size="xs"
-            variant="light"
-            onClick={() => loadTunnels()}
-          >
-            <RefreshCw className="w-4 h-4 mr-1" />
-            刷新
-          </Button>
-        </div>
+    <div className="space-y-3">
+      <div className="mon-statusline">
+        {monitorTunnelQualityEnabled ? (
+          <span className="status-dot" data-tone="success">
+            {tunnelQualityIntervalLabel(tunnelQualityIntervalSec)}探测
+          </span>
+        ) : (
+          <span className="status-dot" data-tone="warning">
+            实时质量检测已关闭
+          </span>
+        )}
+        <span>
+          启用{" "}
+          <b>
+            {tunnelStats.enabled}/{tunnelStats.total}
+          </b>
+        </span>
+        {lastQualityUpdate && <span>更新于 {lastQualityUpdate}</span>}
+        <Button
+          className="ml-auto"
+          leftSection={<RefreshCw size={13} />}
+          loading={tunnelsLoading}
+          size="xs"
+          variant="default"
+          onClick={() => loadTunnels()}
+        >
+          刷新
+        </Button>
       </div>
 
       {tunnelsError ? (
-        <Card>
-          <CardBody>
-            <div className="text-sm text-default-600">{tunnelsError}</div>
-          </CardBody>
+        <Card className="px-4 py-3 text-sm text-default-600">
+          {tunnelsError}
         </Card>
       ) : null}
 
-      {viewMode === "grid" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {tunnels.length === 0 ? (
+        !tunnelsLoading &&
+        !tunnelsError && (
+          <EmptyStateCard
+            description="添加隧道后，这里会显示每一段的延迟与丢包。"
+            icon={<Activity size={20} />}
+            title="还没有隧道"
+            tone="default"
+          />
+        )
+      ) : viewMode === "grid" ? (
+        <div className="mon-matrix">
           {tunnels.map((tunnel) => {
             const quality = qualityMap[tunnel.id];
             const isEnabled = tunnel.status === 1;
-            const targetLabel = probeTargetLabel(quality);
 
             return (
-              <Card
+              <button
                 key={tunnel.id}
-                className="group relative overflow-hidden border border-divider hover:border-primary-line transition-colors h-full flex flex-col cursor-pointer bg-content1"
+                className="mon-tile native-glass"
+                type="button"
                 onClick={() => setDetailTunnelId(tunnel.id)}
               >
-                <div
-                  className={`absolute top-0 left-0 right-0 h-1 ${isEnabled ? "bg-success" : "bg-danger"}`}
-                />
-                <div
-                  className={`absolute -right-8 -top-8 w-24 h-24 rounded-full blur-2xl opacity-10 transition-opacity group-hover:opacity-20 ${isEnabled ? "bg-success" : "bg-danger"}`}
-                />
-
-                <CardHeader className="pb-2 pt-5 px-5 flex flex-row justify-between items-start gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative flex-shrink-0">
-                      <div className="w-10 h-10 rounded-xl bg-default-soft flex items-center justify-center border border-divider">
-                        <ArrowRightLeft
-                          className={`w-5 h-5 ${isEnabled ? "text-success" : "text-danger"}`}
-                        />
-                      </div>
-                      <span
-                        className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-background ${isEnabled ? "bg-success" : "bg-danger"}`}
-                      />
-                    </div>
-                    <div className="flex flex-col min-w-0">
-                      <h3 className="font-semibold text-foreground text-sm truncate">
-                        {tunnel.name}
-                      </h3>
-                      <div className="flex items-center gap-1.5 text-[11px] text-default-500 mt-0.5">
-                        <span className="font-mono">
-                          {isEnabled ? "启用" : "禁用"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </CardHeader>
-
-                <CardBody className="py-3 px-5 flex-1 flex flex-col justify-end gap-3 z-10 w-full overflow-hidden">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <div className="text-[10px] text-default-500 flex items-center gap-1">
-                        <Zap className="w-3 h-3" />
-                        入口→出口
-                      </div>
-                      <UptimeHistoryBar
-                        history={qualityHistoryMap[tunnel.id]}
-                        latestValue={quality?.entryToExitLatency}
-                        type="entryToExit"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="text-[10px] text-default-500 flex items-center gap-1">
-                        <Globe className="w-3 h-3" />
-                        出口→测试目标
-                      </div>
-                      <div
-                        aria-label={`测试目标 ${targetLabel}`}
-                        className="text-[10px] text-default-400 truncate"
-                      >
-                        {targetLabel}
-                      </div>
-                      <UptimeHistoryBar
-                        history={qualityHistoryMap[tunnel.id]}
-                        latestValue={quality?.exitToBingLatency}
-                        type="exitToBing"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-center pt-2 border-t border-divider/50">
-                    {quality?.errorMessage ? (
-                      <span className="text-[11px] text-danger truncate">
-                        {quality.errorMessage}
-                      </span>
-                    ) : quality?.timestamp ? (
-                      <span className="text-[11px] text-default-500 flex items-center gap-1">
-                        {monitorTunnelQualityEnabled ? (
-                          <LiveDot />
-                        ) : (
-                          <WifiOff className="w-3 h-3 text-warning" />
-                        )}
-                        {new Date(quality.timestamp).toLocaleTimeString(
-                          "zh-CN",
-                        )}
-                      </span>
-                    ) : (
-                      <span className="text-[11px] text-default-400">
-                        {monitorTunnelQualityEnabled
-                          ? "等待探测..."
-                          : "实时检测已关闭"}
-                      </span>
-                    )}
-                  </div>
-                </CardBody>
-              </Card>
+                <div className="mon-tile-head">
+                  <LineBadge muted={!isEnabled} tunnelId={tunnel.id} />
+                  <span className="mon-tile-name">{tunnel.name}</span>
+                  <span
+                    className="status-dot mon-tile-sub"
+                    data-tone={isEnabled ? "success" : "warning"}
+                  >
+                    {isEnabled ? "启用" : "停用"}
+                  </span>
+                </div>
+                <div className="mon-quality">
+                  <span className="mon-quality-label">入口 → 出口</span>
+                  <span
+                    className="mon-quality-label"
+                    title={`测试目标 ${probeTargetLabel(quality)}`}
+                  >
+                    出口 → 测试目标
+                  </span>
+                  <LatencyValue value={quality?.entryToExitLatency} />
+                  <LatencyValue value={quality?.exitToBingLatency} />
+                  <UptimeHistoryBar
+                    history={qualityHistoryMap[tunnel.id]}
+                    type="entryToExit"
+                  />
+                  <UptimeHistoryBar
+                    history={qualityHistoryMap[tunnel.id]}
+                    type="exitToBing"
+                  />
+                </div>
+                <div className="mon-tile-foot">
+                  <span className="min-w-0 truncate">
+                    {probeTargetLabel(quality)}
+                  </span>
+                  {probeTime(quality)}
+                </div>
+              </button>
             );
           })}
         </div>
       ) : (
-        <Card className="w-full">
-          <div className="app-table-scroll bg-transparent p-0 shadow-none border-none overflow-auto rounded-lg">
-            <Table
-              aria-label="隧道列表"
-              className="app-table overflow-x-auto min-w-full"
-              classNames={{
-                th: "bg-transparent text-default-600 font-semibold text-sm border-b border-divider border-divider py-3  first:rounded-tl-xl last:rounded-tr-xl",
-                td: "py-3 border-b border-divider/50 group-data-[last=true]:border-b-0",
-                tr: "hover:bg-default-soft transition-colors",
-              }}
-            >
+        <Card className="w-full overflow-hidden">
+          <div className="app-table-scroll">
+            <Table aria-label="隧道列表" className="app-table">
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>状态</Table.Th>
-                  <Table.Th>名称</Table.Th>
-                  <Table.Th>入口→出口</Table.Th>
-                  <Table.Th>出口→测试目标</Table.Th>
+                  <Table.Th>隧道</Table.Th>
+                  <Table.Th>入口 → 出口</Table.Th>
+                  <Table.Th>出口 → 测试目标</Table.Th>
                   <Table.Th>更新时间</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
-                {tunnels.length === 0 ? (
-                  <Table.Tr>
-                    <Table.Td colSpan={5}>
-                      <div className="p-8 text-center text-default-500">
-                        暂无隧道
-                      </div>
-                    </Table.Td>
-                  </Table.Tr>
-                ) : (
-                  tunnels.map((tunnel) => {
-                    const quality = qualityMap[tunnel.id];
-                    const isEnabled = tunnel.status === 1;
-                    const targetLabel = probeTargetLabel(quality);
+                {tunnels.map((tunnel) => {
+                  const quality = qualityMap[tunnel.id];
+                  const isEnabled = tunnel.status === 1;
 
-                    return (
-                      <Table.Tr
-                        key={tunnel.id}
-                        className="cursor-pointer"
-                        onClick={() => setDetailTunnelId(tunnel.id)}
-                      >
-                        <Table.Td>
-                          <div className="flex items-center gap-1.5">
-                            {isEnabled ? (
-                              <Wifi className="w-3.5 h-3.5 text-success" />
-                            ) : (
-                              <WifiOff className="w-3.5 h-3.5 text-danger" />
-                            )}
-                          </div>
-                        </Table.Td>
-                        <Table.Td>
-                          <span className="font-semibold text-sm whitespace-nowrap">
-                            {tunnel.name}
-                          </span>
-                        </Table.Td>
-                        <Table.Td>
-                          <UptimeHistoryBar
-                            history={qualityHistoryMap[tunnel.id]}
-                            latestValue={quality?.entryToExitLatency}
-                            type="entryToExit"
-                          />
-                        </Table.Td>
-                        <Table.Td>
-                          <div
-                            aria-label={`出口到测试目标 ${targetLabel}`}
-                            className="space-y-1"
-                          >
-                            <UptimeHistoryBar
-                              history={qualityHistoryMap[tunnel.id]}
-                              latestValue={quality?.exitToBingLatency}
-                              type="exitToBing"
-                            />
-                            <span className="block max-w-[160px] truncate text-[10px] text-default-400">
-                              {targetLabel}
-                            </span>
-                          </div>
-                        </Table.Td>
-                        <Table.Td>
-                          {quality?.timestamp ? (
-                            <span className="text-xs text-default-500 flex items-center gap-1 whitespace-nowrap">
-                              {monitorTunnelQualityEnabled ? (
-                                <LiveDot />
-                              ) : (
-                                <WifiOff className="w-3.5 h-3.5 text-warning" />
-                              )}
-                              {new Date(quality.timestamp).toLocaleTimeString(
-                                "zh-CN",
-                              )}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-default-400">
-                              {monitorTunnelQualityEnabled
-                                ? "-"
-                                : "实时检测已关闭"}
+                  return (
+                    <Table.Tr
+                      key={tunnel.id}
+                      className="cursor-pointer"
+                      onClick={() => setDetailTunnelId(tunnel.id)}
+                    >
+                      <Table.Td>
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          <LineBadge muted={!isEnabled} tunnelId={tunnel.id} />
+                          <span className="font-medium">{tunnel.name}</span>
+                          {!isEnabled && (
+                            <span className="status-dot" data-tone="warning">
+                              停用
                             </span>
                           )}
-                        </Table.Td>
-                      </Table.Tr>
-                    );
-                  })
-                )}
+                        </div>
+                      </Table.Td>
+                      <Table.Td>
+                        <div className="flex items-center gap-3">
+                          <UptimeHistoryBar
+                            history={qualityHistoryMap[tunnel.id]}
+                            type="entryToExit"
+                          />
+                          <LatencyValue value={quality?.entryToExitLatency} />
+                        </div>
+                      </Table.Td>
+                      <Table.Td>
+                        <div
+                          className="flex items-center gap-3"
+                          title={`测试目标 ${probeTargetLabel(quality)}`}
+                        >
+                          <UptimeHistoryBar
+                            history={qualityHistoryMap[tunnel.id]}
+                            type="exitToBing"
+                          />
+                          <LatencyValue value={quality?.exitToBingLatency} />
+                        </div>
+                      </Table.Td>
+                      <Table.Td className="whitespace-nowrap text-xs text-default-500">
+                        {probeTime(quality)}
+                      </Table.Td>
+                    </Table.Tr>
+                  );
+                })}
               </Table.Tbody>
             </Table>
           </div>

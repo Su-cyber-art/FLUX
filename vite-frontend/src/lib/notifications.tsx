@@ -40,7 +40,14 @@ function show(
         ? false
         : (options.duration ??
           (tone === "error" || tone === "warning" ? 5000 : 3000)),
-    color: tone === "success" ? "teal" : tone === "error" ? "red" : "gray",
+    color:
+      tone === "success"
+        ? "teal"
+        : tone === "error"
+          ? "red"
+          : tone === "warning"
+            ? "orange"
+            : "cyan",
     icon: options.icon ?? <Icon size={16} />,
     position: options.position,
     withCloseButton: true,

@@ -4,17 +4,16 @@ import { ActionIcon, Menu, Tooltip, Checkbox } from "@mantine/core";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-  ChevronRight,
   Ellipsis,
   GripVertical,
-  Network,
   SquarePen,
   Stethoscope,
   Trash2,
 } from "lucide-react";
 
-import { IconTile } from "@/components/ui/icon-tile";
+import { LineBadge } from "@/components/line-badge";
 import { Card } from "@/components/ui/card";
+import { lineStyle } from "@/lib/line-color";
 import { cn } from "@/lib/utils";
 import {
   getTunnelFlowDisplay,
@@ -124,7 +123,7 @@ const RouteNodeLabel = ({ nodes }: { nodes: RouteNode[] }) => {
   const [first, ...rest] = nodes;
 
   return (
-    <span className="tunnel-node" data-online={first.online || undefined}>
+    <span className="tunnel-node" data-offline={!first.online || undefined}>
       <span className="tunnel-node-name">{first.name}</span>
       {rest.length > 0 && (
         <span className="tunnel-node-more">+{rest.length}</span>
@@ -133,39 +132,35 @@ const RouteNodeLabel = ({ nodes }: { nodes: RouteNode[] }) => {
   );
 };
 
-/** Card route: role caption above each node, chevrons between stages. */
+/** The tunnel's route as stops on its line; offline nodes are gray stops. */
 const TunnelPath = ({ stages }: { stages: RouteStage[] }) => (
   <ol className="tunnel-path">
-    {compactRoute(stages).map((stage, index) => (
-      <li
-        key={`${stage.role}-${index}`}
-        className="tunnel-stage"
-        title={nodesTitle(stage)}
-      >
-        <span className="tunnel-stage-role">{stage.role}</span>
-        <RouteNodeLabel nodes={stage.nodes} />
-      </li>
-    ))}
-  </ol>
-);
+    {stages.map((stage, index) => {
+      const offline = !stage.nodes.some((node) => node.online);
 
-/** List route: one line, role as a muted prefix. */
-const TunnelPathInline = ({ stages }: { stages: RouteStage[] }) => (
-  <div className="tunnel-path-inline">
-    {stages.map((stage, index) => (
-      <span
-        key={`${stage.role}-${index}`}
-        className="tunnel-inline-stage"
-        title={nodesTitle(stage)}
-      >
-        {index > 0 && (
-          <ChevronRight className="tunnel-inline-arrow" size={12} />
-        )}
-        <span className="tunnel-stage-role">{stage.role}</span>
-        <RouteNodeLabel nodes={stage.nodes} />
-      </span>
-    ))}
-  </div>
+      return (
+        <li
+          key={`${stage.role}-${index}`}
+          className="tunnel-stage"
+          data-offline={offline || undefined}
+          title={nodesTitle(stage)}
+        >
+          <span className="tunnel-stage-role">
+            {stage.role}
+            {offline && stage.nodes.length > 0 && " · 离线"}
+          </span>
+          <RouteNodeLabel nodes={stage.nodes} />
+        </li>
+      );
+    })}
+    {/* Port forwarding has no exit node: traffic goes straight to the rule's target. */}
+    {stages.length === 1 && (
+      <li className="tunnel-stage" data-direct="">
+        <span className="tunnel-stage-role">目标</span>
+        <span className="tunnel-node tunnel-node-empty">直连</span>
+      </li>
+    )}
+  </ol>
 );
 
 const TunnelStatus = ({ tunnel }: { tunnel: Tunnel }) => (
@@ -333,35 +328,27 @@ export const TunnelCard = ({
         selected && "border-primary-line bg-primary-soft",
       )}
       data-disabled={tunnel.status !== 1 || undefined}
+      style={lineStyle(tunnel.id)}
     >
       <div className="tunnel-card-head">
-        {!selectMode && (
-          <IconTile size="lg">
-            <Network size={18} />
-          </IconTile>
-        )}
-        {selectMode && (
+        {selectMode ? (
           <Checkbox
             aria-label={`选择 ${tunnel.name}`}
             checked={selected}
-            className="mt-px"
             size="xs"
             onChange={() => handlers.onToggleSelect(tunnel.id)}
           />
+        ) : (
+          <LineBadge muted={tunnel.status !== 1} tunnelId={tunnel.id} />
         )}
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <h3 className="tunnel-name" title={tunnel.name}>
-              {tunnel.name}
-            </h3>
-            <TunnelStatus tunnel={tunnel} />
-          </div>
-          <TunnelMeta tunnel={tunnel} />
-        </div>
+        <h3 className="tunnel-name" title={tunnel.name}>
+          {tunnel.name}
+        </h3>
+        <TunnelStatus tunnel={tunnel} />
         {dragListeners && (
           <button
             aria-label="拖拽排序"
-            className="tunnel-drag-handle"
+            className="drag-handle ml-auto"
             title="拖拽排序"
             type="button"
             {...dragListeners}
@@ -371,10 +358,12 @@ export const TunnelCard = ({
         )}
       </div>
 
-      <TunnelPath stages={tunnelRoute(tunnel, nodeMap)} />
+      <TunnelPath stages={compactRoute(tunnelRoute(tunnel, nodeMap))} />
+
       {bestExit && <div className="flex min-w-0">{bestExit}</div>}
 
       <div className="tunnel-card-foot">
+        <TunnelMeta tunnel={tunnel} />
         <TunnelActions handlers={handlers} tunnel={tunnel} />
       </div>
     </Card>
@@ -422,7 +411,12 @@ export const TunnelRow = ({
   const bestExit = renderBestExitState(tunnel.bestExitState);
 
   return (
-    <div className="tunnel-row" data-selected={selected || undefined}>
+    <div
+      className="tunnel-row"
+      data-disabled={tunnel.status !== 1 || undefined}
+      data-selected={selected || undefined}
+      style={lineStyle(tunnel.id)}
+    >
       <div className="tunnel-cell-lead">
         <Checkbox
           aria-label={`选择 ${tunnel.name}`}
@@ -432,13 +426,16 @@ export const TunnelRow = ({
         />
       </div>
       <div className="tunnel-cell-name">
-        <span className="tunnel-name" title={tunnel.name}>
-          {tunnel.name}
-        </span>
-        <TunnelMeta showRatio={false} tunnel={tunnel} />
+        <LineBadge muted={tunnel.status !== 1} tunnelId={tunnel.id} />
+        <div className="min-w-0">
+          <span className="tunnel-name block" title={tunnel.name}>
+            {tunnel.name}
+          </span>
+          <TunnelMeta showRatio={false} tunnel={tunnel} />
+        </div>
       </div>
       <div className="tunnel-cell-route">
-        <TunnelPathInline stages={tunnelRoute(tunnel, nodeMap)} />
+        <TunnelPath stages={tunnelRoute(tunnel, nodeMap)} />
         {bestExit && <div className="mt-1 flex min-w-0">{bestExit}</div>}
       </div>
       <div className="tunnel-cell-ratio mono-value">

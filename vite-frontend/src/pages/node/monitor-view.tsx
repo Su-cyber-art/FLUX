@@ -718,7 +718,7 @@ export function MonitorView({
       : serviceMonitors;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {accessDenied && (
         <EmptyStateCard
           description={
@@ -741,7 +741,6 @@ export function MonitorView({
               wsConnected={wsConnected}
               wsConnecting={wsConnecting}
             />
-            <span aria-hidden className="mon-sep" />
             <span>
               节点在线{" "}
               <b>

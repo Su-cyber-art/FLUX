@@ -114,53 +114,45 @@ const MeterMetric = ({ label, value }: { label: string; value?: number }) => {
 
   return (
     <div className="node-metric">
-      <div className="node-metric-line">
-        <span className="node-metric-label">{label}</span>
-        <span className="node-metric-value">
-          {value === undefined ? "—" : `${percent.toFixed(0)}%`}
-        </span>
-      </div>
+      <span className="node-metric-label">{label}</span>
       <Progress
         aria-label={label}
+        className="flex-1"
         color={uiColor(usageTone(percent))}
-        size={3}
+        size={5}
         value={percent}
       />
+      <span className="node-metric-value">
+        {value === undefined ? "—" : `${percent.toFixed(0)}%`}
+      </span>
     </div>
   );
 };
 
-const PairMetric = ({
-  label,
+const FlowPair = ({
   down,
   up,
   downTitle,
   upTitle,
 }: {
-  label: string;
   down: string;
   up: string;
   downTitle: string;
   upTitle: string;
 }) => (
-  <div className="node-metric">
-    <div className="node-metric-line">
-      <span className="node-metric-label">{label}</span>
-    </div>
-    <div className="node-metric-pair">
-      <span title={downTitle}>
-        <ArrowDown className="text-success-ink" size={11} />
-        {down}
-      </span>
-      <span title={upTitle}>
-        <ArrowUp className="text-primary-ink" size={11} />
-        {up}
-      </span>
-    </div>
-  </div>
+  <span className="node-flow-pair">
+    <span className="flow-figure" data-dir="in" title={downTitle}>
+      <ArrowDown aria-hidden size={11} />
+      {down}
+    </span>
+    <span className="flow-figure" data-dir="out" title={upTitle}>
+      <ArrowUp aria-hidden size={11} />
+      {up}
+    </span>
+  </span>
 );
 
-/** 2×2 live metrics plus a quiet footnote (disk, connections, uptime). */
+/** Load, throughput and a quiet footnote (disk, connections, uptime). */
 const NodeCardMetrics = ({
   node,
   handlers,
@@ -176,21 +168,23 @@ const NodeCardMetrics = ({
   const conns = (info.tcpConns ?? 0) + (info.udpConns ?? 0);
 
   return (
-    <div className="node-card-metrics">
-      <div className="node-metric-grid">
-        <MeterMetric label="CPU" value={info.cpuUsage} />
-        <MeterMetric label="内存" value={info.memoryUsage} />
-        <PairMetric
+    <div className="node-metric-grid">
+      <MeterMetric label="CPU" value={info.cpuUsage} />
+      <MeterMetric label="内存" value={info.memoryUsage} />
+      <div className="node-metric">
+        <span className="node-metric-label">网速</span>
+        <FlowPair
           down={handlers.formatSpeed(info.netInSpeed ?? info.downloadSpeed)}
           downTitle="下载速度"
-          label="网速"
           up={handlers.formatSpeed(info.netOutSpeed ?? info.uploadSpeed)}
           upTitle="上传速度"
         />
-        <PairMetric
+      </div>
+      <div className="node-metric">
+        <span className="node-metric-label">累计</span>
+        <FlowPair
           down={handlers.formatFlow(info.downloadTraffic)}
           downTitle="累计下载"
-          label="流量"
           up={handlers.formatFlow(info.uploadTraffic)}
           upTitle="累计上传"
         />
@@ -441,7 +435,7 @@ const RemoteUsagePanel = ({
 const DragHandle = (props: React.HTMLAttributes<HTMLButtonElement>) => (
   <button
     aria-label="拖拽排序"
-    className="node-drag-handle"
+    className="drag-handle"
     title="拖拽排序"
     type="button"
     {...props}
@@ -473,7 +467,7 @@ const UpgradeProgressBar = ({
 }) =>
   progress && progress.percent < 100 ? (
     <div className="node-upgrade">
-      <div className="node-metric-line">
+      <div className="flex items-baseline justify-between gap-2">
         <span className="truncate text-default-500">
           {progress.message || "正在升级"}
         </span>
@@ -483,8 +477,9 @@ const UpgradeProgressBar = ({
       </div>
       <Progress
         aria-label="升级进度"
+        className="mt-1"
         color="orange"
-        size={3}
+        size={5}
         value={progress.percent}
       />
     </div>
@@ -508,38 +503,36 @@ export const NodeCard = ({
   handlers: NodeItemHandlers;
 }) => {
   const isRemote = node.isRemote === 1;
-  const expiry = getNodeExpiryMeta(node.expiryTime, node.renewalCycle);
-  const highlight = !node.expiryReminderDismissed && expiry.isHighlighted;
 
   return (
     <Card
       className={cn(
-        "node-card group",
-        highlight &&
-          (expiry.tone === "danger"
-            ? "border-danger-line"
-            : "border-warning-line"),
+        "node-card",
         selected && "border-primary-line bg-primary-soft",
       )}
       data-selected={selected || undefined}
     >
       <div className="node-card-head">
-        {!selectMode && (
-          <IconTile size="lg">
-            {isRemote ? <Cloud size={18} /> : <Server size={18} />}
-          </IconTile>
-        )}
-        {selectMode && (
+        {selectMode ? (
           <Checkbox
             aria-label={`选择 ${node.name}`}
             checked={selected}
-            className="mt-px"
+            className="mt-0.5"
             size="xs"
             onChange={() => handlers.onToggleSelect(node.id)}
           />
+        ) : (
+          <IconTile
+            size="md"
+            tone={
+              isRemote ? "secondary" : isOnline(node) ? "primary" : "default"
+            }
+          >
+            {isRemote ? <Cloud size={16} /> : <Server size={16} />}
+          </IconTile>
         )}
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
             <h3 className="node-name" title={node.name}>
               {node.name}
             </h3>
@@ -549,8 +542,6 @@ export const NodeCard = ({
         </div>
         {dragListeners && <DragHandle {...dragListeners} />}
       </div>
-
-      <NodeTags node={node} />
 
       {isRemote && node.syncError && (
         <p className="node-sync-error">
@@ -567,6 +558,9 @@ export const NodeCard = ({
       )}
 
       <div className="node-card-foot">
+        <div className="min-w-0 flex-1">
+          <NodeTags node={node} />
+        </div>
         <NodeActions handlers={handlers} node={node} />
       </div>
     </Card>
@@ -612,7 +606,7 @@ const InlineMeter = ({ label, value }: { label: string; value?: number }) => {
         aria-label={label}
         className="flex-1"
         color={uiColor(usageTone(percent))}
-        size={3}
+        size={5}
         value={percent}
       />
     </div>
@@ -670,16 +664,12 @@ export const NodeRow = ({
       </div>
       <div className="node-cell-net">
         {info ? (
-          <span className="node-metric-pair">
-            <span title="下载速度">
-              <ArrowDown className="text-success-ink" size={11} />
-              {down}
-            </span>
-            <span title="上传速度">
-              <ArrowUp className="text-primary-ink" size={11} />
-              {up}
-            </span>
-          </span>
+          <FlowPair
+            down={down}
+            downTitle="下载速度"
+            up={up}
+            upTitle="上传速度"
+          />
         ) : isRemote ? (
           <span className="text-xs text-default-500">远程节点</span>
         ) : (
@@ -704,9 +694,12 @@ export const NodeRow = ({
           <>
             <span>CPU {clampPercent(info.cpuUsage).toFixed(0)}%</span>
             <span>内存 {clampPercent(info.memoryUsage).toFixed(0)}%</span>
-            <span>
-              ↓ {down} ↑ {up}
-            </span>
+            <FlowPair
+              down={down}
+              downTitle="下载速度"
+              up={up}
+              upTitle="上传速度"
+            />
           </>
         ) : (
           <span>

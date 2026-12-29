@@ -3,109 +3,113 @@
   .tunnel-name {
     min-width: 0;
     overflow: hidden;
+    color: var(--native-ink);
     font-size: var(--native-body);
     font-weight: 600;
-    line-height: 1.35;
-    color: var(--foreground);
+    line-height: 1.4;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .tunnel-meta {
-    display: flex;
-    align-items: baseline;
     min-width: 0;
-    margin: 2px 0 0;
+    margin: 0;
     overflow: hidden;
+    color: var(--native-ink-2);
     font-size: var(--native-caption);
-    line-height: 1.5;
-    color: var(--default-500);
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
   .tunnel-meta > span + span::before {
     content: "·";
-    margin: 0 6px;
-    color: var(--default-400);
+    margin-inline: 5px;
+    color: var(--native-ink-3);
   }
   .tunnel-meta .mono-value {
-    font-size: var(--native-caption);
-    color: var(--default-600);
+    color: inherit;
+    font-size: inherit;
   }
   .tunnel-best-exit {
-    max-width: 100%;
     min-width: 0;
+    max-width: 100%;
+    color: var(--native-ink-2);
     font-size: var(--native-caption);
-    color: var(--default-500);
-  }
-  .tunnel-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2px;
-  }
-  .tunnel-actions .mantine-ActionIcon-root {
-    color: var(--default-500);
-  }
-  .tunnel-actions .mantine-ActionIcon-root:hover {
-    color: var(--foreground);
-  }
-  .tunnel-drag-handle {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 24px;
-    margin: -2px -6px 0 0;
-    border-radius: var(--native-radius-ribbon);
-    color: var(--default-400);
-    cursor: grab;
-    touch-action: none;
-    opacity: 0.7;
-    transition:
-      background-color var(--duration-fast) ease,
-      color var(--duration-fast) ease,
-      opacity var(--duration-fast) ease;
-  }
-  .tunnel-card:hover .tunnel-drag-handle,
-  .tunnel-drag-handle:focus-visible {
-    opacity: 1;
-  }
-  .tunnel-drag-handle:hover {
-    color: var(--default-600);
-    background: var(--default-soft);
-  }
-  .tunnel-drag-handle:active {
-    cursor: grabbing;
   }
 
-  /* Node label inside a route: status dot + name (+N). */
+  /* --- Route: stops on the tunnel's line, evenly spaced --- */
+  .tunnel-path {
+    --track: var(--line);
+    display: flex;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [data-disabled] > .tunnel-path,
+  [data-disabled] .tunnel-cell-route .tunnel-path {
+    --track: var(--native-ink-3);
+  }
+  .tunnel-stage {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px 8px 0 0;
+    font-size: var(--native-caption);
+    line-height: 1.45;
+  }
+  .tunnel-stage:last-child {
+    padding-right: 0;
+  }
+  .tunnel-stage:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    width: 100%;
+    height: 4px;
+    background: var(--track);
+  }
+  .tunnel-stage::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    border: 3.5px solid var(--track);
+    border-radius: 50%;
+    background: var(--native-surface);
+  }
+  .tunnel-stage[data-offline]::before {
+    border-color: var(--native-ink-3);
+  }
+  .tunnel-stage[data-direct]::before {
+    top: 3px;
+    left: 3px;
+    width: 8px;
+    height: 8px;
+    border-width: 4px;
+  }
+  .tunnel-stage-role {
+    overflow: hidden;
+    color: var(--native-ink-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .tunnel-node {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
     max-width: 100%;
-    font-size: var(--native-caption);
-    color: var(--default-800);
+    color: var(--native-ink);
+    font-size: var(--native-label);
   }
-  .tunnel-node::before {
-    content: "";
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: var(--native-radius-full);
-    border: 1px solid var(--default-400);
-  }
-  .tunnel-node[data-online]::before {
-    border-color: var(--success);
-    background: var(--success);
-  }
+  .tunnel-node[data-offline],
   .tunnel-node-empty {
-    color: var(--default-400);
-  }
-  .tunnel-node-empty::before {
-    border-radius: 1px;
-    border-style: dashed;
+    color: var(--native-ink-3);
   }
   .tunnel-node-name {
     min-width: 0;
@@ -115,143 +119,71 @@
   }
   .tunnel-node-more {
     flex: none;
+    padding-inline: 4px;
+    border-radius: 4px;
+    background: var(--native-well);
+    color: var(--native-ink-2);
     font-size: 11px;
-    font-weight: 600;
-    color: var(--primary-ink);
-  }
-  .tunnel-stage-role {
-    flex: none;
-    font-size: var(--native-caption);
-    color: var(--default-500);
-    white-space: nowrap;
-  }
-
-  /* --- Card route: role caption above node, chevron between stages --- */
-  .tunnel-path {
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    min-width: 0;
-    margin: 0;
-    padding: 10px 12px;
-    list-style: none;
-    background: var(--content2);
-    border-radius: var(--native-radius-ribbon);
-  }
-  .tunnel-stage {
-    position: relative;
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-  .tunnel-stage + .tunnel-stage {
-    padding-left: 22px;
-  }
-  .tunnel-stage + .tunnel-stage::before {
-    content: "";
-    position: absolute;
-    left: 6px;
-    bottom: 6px;
-    width: 6px;
-    height: 6px;
-    border-top: 1.5px solid var(--default-400);
-    border-right: 1.5px solid var(--default-400);
-    transform: rotate(45deg);
-  }
-  .tunnel-stage:only-child {
-    flex: 1;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
+    line-height: 15px;
   }
 
   /* --- Card view --- */
   .tunnel-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
     gap: var(--native-panel-gap);
   }
   .tunnel-card {
-    border-radius: var(--native-radius-tile);
-    gap: 10px;
     height: 100%;
-    padding: 16px var(--native-panel-pad) 0;
+    gap: 10px;
+    padding: 10px 10px 7px var(--native-panel-pad);
   }
-  .tunnel-card[data-disabled] .tunnel-path,
   .tunnel-card[data-disabled] .tunnel-name {
-    opacity: 0.6;
+    color: var(--native-ink-2);
   }
   .tunnel-card-head {
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
   }
   .tunnel-card-foot {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    margin: auto -8px 0;
-    padding: 6px 4px 6px 8px;
-    border-top: 0.5px solid var(--native-hairline);
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 28px;
+    margin-top: auto;
   }
-
-  /* --- List route: one line with muted role prefixes --- */
-  .tunnel-path-inline {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px 0;
-    min-width: 0;
-  }
-  .tunnel-inline-stage {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .tunnel-inline-arrow {
-    flex: none;
-    margin: 0 4px;
-    color: var(--default-400);
+  @media (max-width: 47.99em) {
+    .tunnel-card {
+      gap: 6px;
+      padding-block: 7px 3px;
+    }
   }
 
   /* --- List view: data table that stacks when narrow --- */
   .tunnel-list {
     container: tunnel-list / inline-size;
-    border-radius: var(--native-radius-panel);
     overflow: hidden;
+    border-radius: var(--native-radius-panel);
   }
   .tunnel-list-head {
     display: none;
   }
   .tunnel-row {
     display: grid;
-    grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-columns: 18px minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "lead name status"
-      "lead route actions";
+      "lead name status actions"
+      "lead route route route";
     align-items: center;
-    gap: 6px 10px;
-    padding: 10px 8px 10px 14px;
-    font-size: var(--native-label);
-    min-height: var(--native-row-two-line);
+    gap: 8px 10px;
+    padding: 9px 6px 11px var(--native-panel-pad);
     transition: background-color var(--duration-fast) ease;
   }
   .tunnel-row + .tunnel-row {
-    background-image: linear-gradient(
-      var(--native-hairline),
-      var(--native-hairline)
-    );
-    background-size: calc(100% - var(--native-list-inset)) 0.5px;
-    background-position: right top;
-    background-repeat: no-repeat;
-  }
-  .tunnel-row:hover {
-    background: var(--content2);
+    border-top: 1px solid var(--native-hairline);
   }
   .tunnel-row[data-selected] {
     background: var(--primary-soft);
@@ -259,28 +191,27 @@
   .tunnel-cell-lead {
     grid-area: lead;
     align-self: start;
-    padding-top: 2px;
+    padding-top: 4px;
   }
   .tunnel-cell-name {
     grid-area: name;
     display: flex;
-    flex-direction: column;
+    gap: 9px;
     min-width: 0;
   }
   .tunnel-row .tunnel-name {
-    font-size: var(--native-label);
-    font-weight: 550;
+    font-weight: 500;
   }
   .tunnel-cell-route {
     grid-area: route;
     min-width: 0;
+    padding-right: 8px;
   }
   .tunnel-cell-ratio {
     display: none;
   }
   .tunnel-cell-status {
     grid-area: status;
-    justify-self: end;
   }
   .tunnel-cell-actions {
     grid-area: actions;
@@ -289,45 +220,38 @@
     .tunnel-list-head,
     .tunnel-row {
       grid-template-columns:
-        22px minmax(170px, 1fr) minmax(0, 2fr)
-        64px 64px 108px;
+        18px minmax(170px, 1fr) minmax(0, 1.9fr)
+        48px 56px 90px;
       grid-template-areas: "lead name route ratio status actions";
       column-gap: 16px;
-    }
-    .tunnel-row {
-      min-height: var(--native-row);
-      padding-block: 6px;
     }
     .tunnel-list-head {
       display: grid;
       align-items: center;
-      height: 36px;
-      padding: 0 8px 0 14px;
+      height: 34px;
+      padding: 0 6px 0 var(--native-panel-pad);
+      border-bottom: 1px solid var(--native-hairline);
+      color: var(--native-ink-2);
       font-size: var(--native-caption);
-      font-weight: 500;
-      color: var(--default-500);
-      border-bottom: 0.5px solid var(--native-hairline);
-    }
-    .tunnel-list-head > div {
       white-space: nowrap;
     }
     .tunnel-cell-lead {
       align-self: center;
       padding-top: 0;
     }
+    .tunnel-list-head .tunnel-cell-name {
+      display: block;
+    }
     .tunnel-cell-ratio {
       grid-area: ratio;
       display: block;
-    }
-    .tunnel-cell-status {
-      justify-self: start;
     }
     .tunnel-row .tunnel-meta-ratio {
       display: none;
     }
     .tunnel-list-head .tunnel-cell-actions {
+      padding-right: 8px;
       text-align: right;
-      padding-right: 6px;
     }
   }
 
@@ -381,7 +305,7 @@
   .tunnel-form-advanced {
     margin-top: 16px;
     padding-top: 4px;
-    border-top: 0.5px solid var(--native-hairline);
+    border-top: 1px solid var(--native-hairline);
   }
   .tunnel-form-advanced .mantine-Accordion-control {
     padding-inline: 0;

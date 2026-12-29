@@ -4,7 +4,6 @@ import { Copy } from "lucide-react";
 
 import toast from "@/lib/notifications";
 import { AnimatedPage } from "@/components/animated-page";
-import { TrafficSplit } from "@/pages/dashboard/components/traffic-split";
 import {
   Modal,
   ModalContent,
@@ -15,6 +14,7 @@ import { AnnouncementBanner } from "@/pages/dashboard/components/announcement-ba
 import { AnnouncementModal } from "@/pages/dashboard/components/announcement-modal";
 import { FlowChartCard } from "@/pages/dashboard/components/flow-chart-card";
 import { ForwardOverview } from "@/pages/dashboard/components/forward-overview";
+import { LineTraffic } from "@/pages/dashboard/components/line-traffic";
 import { NodeExpiryPanel } from "@/pages/dashboard/components/node-expiry-panel";
 import { TunnelAccessList } from "@/pages/dashboard/components/tunnel-access-list";
 import { useDashboardData } from "@/pages/dashboard/use-dashboard-data";
@@ -25,8 +25,8 @@ function DashboardSkeleton() {
   return (
     <div aria-busy="true" className="dashboard-page" role="status">
       <span className="sr-only">正在加载数据…</span>
-      <Skeleton h={145} radius="xl" />
-      <Skeleton h={320} radius="xl" />
+      <Skeleton h={132} radius="lg" />
+      <Skeleton h={260} radius="lg" />
     </div>
   );
 }
@@ -103,10 +103,7 @@ export default function DashboardPage() {
           formatFlow={formatTraffic}
           hasData={statisticsFlows.length > 0}
         />
-        <TrafficSplit
-          incoming={userInfo.inFlow || 0}
-          outgoing={userInfo.outFlow || 0}
-        />
+        <LineTraffic forwards={forwardList} />
       </div>
 
       {announcement && (
@@ -156,11 +153,11 @@ export default function DashboardPage() {
                 复制全部
               </Button>
             </div>
-            <ul className="max-h-72 divide-y divide-divider overflow-y-auto rounded-lg border border-divider">
+            <ul className="max-h-72 divide-y divide-divider overflow-y-auto">
               {addressModal?.addresses.map((address) => (
                 <li
                   key={address}
-                  className="flex items-center justify-between gap-3 px-3 py-1.5"
+                  className="flex items-center justify-between gap-3 py-1.5"
                 >
                   <code className="mono-value min-w-0 truncate">{address}</code>
                   <ActionIcon

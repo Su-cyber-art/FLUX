@@ -1,13 +1,9 @@
 import type {
-  DashboardUserInfo,
   DashboardForward,
+  DashboardUserInfo,
 } from "@/pages/dashboard/use-dashboard-data";
 
-import { Activity, ArrowLeftRight, CalendarDays } from "lucide-react";
-
-import { FlowLines } from "@/components/flow-lines";
-import { KpiCell } from "@/components/stat-card";
-import { UsageBar } from "@/components/usage-meter";
+import { usageTone } from "@/components/ui/shared";
 import {
   UNLIMITED,
   formatCount,
@@ -16,35 +12,45 @@ import {
   getExpiryStatus,
   isUnlimitedFlow,
   usagePercent,
-  usageTone,
 } from "@/pages/dashboard/format";
-import { cn } from "@/lib/utils";
 import {
   flowLimitBytes,
   formatFlowLimit,
   formatTraffic,
 } from "@/utils/traffic";
 
-/** Usage percentage beside a KPI label, tinted only once it needs attention. */
-function UsagePercent({
-  percent,
-  digits,
+/** Quota bar split by direction: inbound, outbound, then what is left. */
+function CapacityBar({
+  incoming,
+  outgoing,
+  limit,
 }: {
-  percent: number;
-  digits: number;
+  incoming: number;
+  outgoing: number;
+  /** Quota in bytes; 0 when unlimited, which leaves only the in/out split. */
+  limit: number;
 }) {
-  const tone = usageTone(percent);
+  const used = incoming + outgoing;
+  const total = Math.max(limit, used) || 1;
+  const segments = [
+    { key: "in", bytes: incoming },
+    { key: "out", bytes: outgoing },
+  ].filter((segment) => segment.bytes > 0);
 
   return (
-    <span
-      className={cn(
-        tone === "danger" && "text-danger-ink",
-        tone === "warning" && "text-warning-ink",
-        tone === "primary" && "text-default-500",
-      )}
+    <div
+      aria-label={`入站 ${formatTraffic(incoming)}，出站 ${formatTraffic(outgoing)}`}
+      className="dash-capacity"
+      role="img"
     >
-      {percent.toFixed(digits)}%
-    </span>
+      {segments.map(({ key, bytes }) => (
+        <span
+          key={key}
+          data-dir={key}
+          style={{ width: `${(bytes / total) * 100}%` }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -58,99 +64,103 @@ export function AccountSummary({
   isAdmin: boolean;
 }) {
   // 后端已按计费类型处理流量，前端直接使用入站+出站总和
-  const usedFlow = (userInfo.inFlow || 0) + (userInfo.outFlow || 0);
-  const flowUnlimited = isUnlimitedFlow(userInfo.flow, userInfo.flowMiB);
-  const flowPercent = flowUnlimited
+  const incoming = userInfo.inFlow || 0;
+  const outgoing = userInfo.outFlow || 0;
+  const used = incoming + outgoing;
+  const unlimited = isUnlimitedFlow(userInfo.flow, userInfo.flowMiB);
+  const limit = unlimited
     ? 0
-    : usagePercent(
-        usedFlow,
-        flowLimitBytes(userInfo.flow || 0, userInfo.flowMiB),
-      );
-  const forwardUnlimited = userInfo.num === UNLIMITED;
-  const forwardPercent = forwardUnlimited
-    ? 0
-    : usagePercent(forwardList.length, userInfo.num || 0);
+    : flowLimitBytes(userInfo.flow || 0, userInfo.flowMiB);
+  const percent = unlimited ? 0 : usagePercent(used, limit);
   const tunnelCount = new Set(forwardList.map((forward) => forward.tunnelId))
     .size;
   const resetText = formatResetTime(userInfo.flowResetTime);
-  const accountExpiry = getExpiryStatus(userInfo.expTime);
-  const [trafficAmount, trafficUnit] = formatTraffic(usedFlow).split(" ");
   const resetNote =
     resetText === "不重置" || !resetText
       ? "流量不自动重置"
-      : `每月 ${userInfo.flowResetTime} 日重置 · ${resetText}`;
+      : `每月 ${userInfo.flowResetTime} 日重置（${resetText.replace("重置", "")}）`;
+  const accountExpiry = getExpiryStatus(userInfo.expTime);
+  const [amount, unit] = formatTraffic(used).split(" ");
+  const share = (bytes: number) =>
+    used > 0 ? `${((bytes / used) * 100).toFixed(1)}%` : "—";
 
   return (
     <section aria-label="账户概览" className="dash-summary">
-      <div className="dash-hero native-glass">
-        <FlowLines />
-        <div className="kpi-label">
-          <Activity aria-hidden size={16} /> 本周期已用流量
-          {!flowUnlimited && (
-            <span className="kpi-label-aside">
-              <UsagePercent digits={1} percent={flowPercent} />
-            </span>
-          )}
+      <div className="dash-usage app-surface">
+        <div className="dash-usage-head">
+          <p className="dash-eyebrow">本周期已用流量</p>
+          <p className="dash-figure">
+            {amount}
+            <span>{unit}</span>
+          </p>
+          <div className="dash-usage-quota">
+            <p>
+              {unlimited ? (
+                "流量不限"
+              ) : (
+                <>
+                  <b data-tone={usageTone(percent)}>{percent.toFixed(1)}%</b>
+                  {" / "}
+                  {formatFlowLimit(userInfo.flow, userInfo.flowMiB)}
+                </>
+              )}
+            </p>
+            <small>{resetNote}</small>
+          </div>
         </div>
-        <p className="dash-hero-figure">
-          {trafficAmount}
-          <span>{trafficUnit}</span>
-        </p>
-        {!flowUnlimited && (
-          <UsageBar label="已用流量占配额比例" percent={flowPercent} />
-        )}
-        <p className="dash-hero-note">
-          {flowUnlimited
-            ? "流量不限"
-            : `配额 ${formatFlowLimit(userInfo.flow, userInfo.flowMiB)}`}{" "}
-          · {resetNote}
-        </p>
+        <CapacityBar incoming={incoming} limit={limit} outgoing={outgoing} />
+        <dl className="dash-legend">
+          <div data-dir="in">
+            <dt>入站</dt>
+            <dd>
+              {formatTraffic(incoming)} <small>{share(incoming)}</small>
+            </dd>
+          </div>
+          <div data-dir="out">
+            <dt>出站</dt>
+            <dd>
+              {formatTraffic(outgoing)} <small>{share(outgoing)}</small>
+            </dd>
+          </div>
+          {!unlimited && (
+            <div>
+              <dt>剩余</dt>
+              <dd>{formatTraffic(Math.max(limit - used, 0))}</dd>
+            </div>
+          )}
+        </dl>
       </div>
-      <KpiCell
-        aside={
-          !forwardUnlimited && (
-            <UsagePercent digits={0} percent={forwardPercent} />
-          )
-        }
-        caption={
-          forwardList.length > 0
-            ? `分布在 ${tunnelCount} 条隧道`
-            : "还没有转发规则"
-        }
-        label={
-          <>
-            <ArrowLeftRight aria-hidden size={16} />
-            转发规则
-          </>
-        }
-        meter={
-          <UsageBar
-            label="规则配额用量"
-            percent={forwardPercent}
-            unlimited={forwardUnlimited}
-          />
-        }
-        unit={forwardUnlimited ? "无限制" : `/ ${formatCount(userInfo.num)}`}
-        value={forwardList.length}
-      />
-      <KpiCell
-        caption={
-          <>
+
+      <div className="dash-facts app-surface">
+        <div>
+          <p className="dash-eyebrow">转发规则</p>
+          <p className="dash-fact-value">
+            {forwardList.length}
+            <span>
+              {userInfo.num === UNLIMITED
+                ? "条，不限"
+                : `/ ${formatCount(userInfo.num)} 条`}
+            </span>
+          </p>
+          <p className="dash-fact-note">
+            {forwardList.length > 0
+              ? `分布在 ${tunnelCount} 条隧道`
+              : "还没有转发规则"}
+          </p>
+        </div>
+        <div>
+          <p className="dash-eyebrow">账户有效期</p>
+          <p className="dash-fact-value">
+            {formatExpiryDate(userInfo.expTime)}
+          </p>
+          <p className="dash-fact-note">
             <span className="status-dot" data-tone={accountExpiry.tone}>
               {accountExpiry.text}
             </span>
-            <span>{isAdmin ? "管理员账户" : "成员账户"}</span>
-          </>
-        }
-        className="dash-expiry-tile"
-        label={
-          <>
-            <CalendarDays aria-hidden size={16} />
-            账户有效期
-          </>
-        }
-        value={formatExpiryDate(userInfo.expTime)}
-      />
+            <span>{isAdmin ? "管理员" : "成员"}</span>
+          </p>
+        </div>
+      </div>
     </section>
   );
 }
